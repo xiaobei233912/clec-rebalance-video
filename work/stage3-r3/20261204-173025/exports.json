@@ -1,0 +1,32 @@
+{
+  "01": {
+    "sha256": "639d4c7cc6cbcc95f21e241bc5f2bcbe1bbf9482e802fb514731b3bb5ca0390f",
+    "crop_box": null
+  },
+  "02": {
+    "sha256": "5bbc37f1b543641911a17d80e3739fe4aabce81143081a36bde1507178423522",
+    "crop_box": [
+      35,
+      501,
+      864,
+      978
+    ]
+  },
+  "03": {
+    "sha256": "546c00c6d9d1874534baeec523f343d3cffc98e0633c2ee8b0a3f75c182c8103",
+    "crop_box": null
+  },
+  "04": {
+    "sha256": "d77dcdce4b25bd95d609872ef8a3c949bb708c218c68e1e16f59f9b2982fdeda",
+    "crop_box": null
+  },
+  "05": {
+    "sha256": "046aa27dd5090d49cace1982a221e776ff60798547e6ca5775cfd2cf4add654d",
+    "crop_box": [
+      492,
+      985,
+      940,
+      1374
+    ]
+  }
+}

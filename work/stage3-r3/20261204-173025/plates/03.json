@@ -1,0 +1,124 @@
+{
+  "size": [
+    1080,
+    750
+  ],
+  "optics": {
+    "focal_mm": 96,
+    "projection": "perspective",
+    "elevation_deg": 7,
+    "azimuth_deg": 0,
+    "f_stop": 7.1,
+    "image_width_units": 7.9
+  },
+  "vessels": {
+    "QQQ": {
+      "base": [
+        196.55,
+        620.94
+      ],
+      "rim": [
+        189.55,
+        148.03
+      ],
+      "level": [
+        192.1,
+        320.23
+      ],
+      "bounds": [
+        [
+          106.51,
+          144.11
+        ],
+        [
+          291.48,
+          620.94
+        ]
+      ]
+    },
+    "QLD": {
+      "base": [
+        506.49,
+        620.94
+      ],
+      "rim": [
+        505.81,
+        148.03
+      ],
+      "level": [
+        506.3,
+        486.82
+      ],
+      "bounds": [
+        [
+          412.99,
+          144.11
+        ],
+        [
+          601.43,
+          620.94
+        ]
+      ]
+    },
+    "cash": {
+      "base": [
+        816.44,
+        620.94
+      ],
+      "rim": [
+        822.07,
+        148.03
+      ],
+      "level": [
+        819.19,
+        389.67
+      ],
+      "bounds": [
+        [
+          719.47,
+          144.11
+        ],
+        [
+          911.38,
+          620.94
+        ]
+      ]
+    }
+  },
+  "routes": [
+    {
+      "source": "cash",
+      "destination": "QLD",
+      "center": [
+        660.28,
+        444.29
+      ],
+      "start": [
+        688.67,
+        416.9
+      ],
+      "end": [
+        631.8,
+        471.06
+      ]
+    }
+  ],
+  "capsule": [
+    660.28,
+    444.29
+  ],
+  "capsule_geometry": {
+    "bore_diameter": 0.288,
+    "diameter": 0.2592,
+    "length": 0.566
+  },
+  "render": {
+    "batch": "20261204-173025",
+    "blender": "5.3.0",
+    "samples": 384,
+    "seed": 22736,
+    "device": "GPU",
+    "denoiser": "OPTIX",
+    "fresh_quartz_meshes": 1
+  }
+}

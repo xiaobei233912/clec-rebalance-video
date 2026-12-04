@@ -1,0 +1,42 @@
+# Local environments and interpreter caches
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+
+# Keep reproducible intermediate renders and downloaded runtimes on the workstation.
+/work/*
+!/work/proof_layout.py
+
+!/work/material-v2-test/
+/work/material-v2-test/*
+!/work/material-v2-test/*.py
+
+!/work/stage3/
+/work/stage3/*
+!/work/stage3/*.py
+
+# Exact Cycles source images and anchors used by the accepted edit.
+!/work/v3r2/
+/work/v3r2/*
+!/work/v3r2/anim/
+
+!/work/stage3-r3/
+/work/stage3-r3/*
+!/work/stage3-r3/*.py
+!/work/stage3-r3/anim/
+!/work/stage3-r3/stills-batch.txt
+!/work/stage3-r3/20261204-173025/
+
+# Measured stereo edit, authored audit scripts, decoded-frame checks and updated summary art.
+!/work/music-review/
+/work/music-review/*
+!/work/music-review/*.py
+!/work/music-review/music.wav
+!/work/music-review/qa/
+!/work/music-review/visual/
+/work/music-review/visual/flow-timing-test.mp4

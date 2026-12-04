@@ -1,0 +1,40 @@
+00:01.500  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+00:01.766  cycles           | WARNING Maximum number of closures exceeded: 65 > 64
+00:11.750  render           | Saved: 'C:\Users\Dixon\Documents\ChatGPT\rebalance video\work\stage3-r3\20261204-173025\plates\02.png'
+Extensions: writing cache failed ([WinError 5] 拒绝访问。: 'C:\\Users\\Dixon\\AppData\\Roaming\\Blender Foundation\\Blender\\5.3\\extensions').
+NEW STILL: 02 C:\Users\Dixon\Documents\ChatGPT\rebalance video\work\stage3-r3\20261204-173025\plates\02.png
+00:11.922  cycles           | WARNING Maximum number of closures exceeded: 65 > 64
+00:16.329  render           | Saved: 'C:\Users\Dixon\Documents\ChatGPT\rebalance video\work\stage3-r3\20261204-173025\plates\05d.png'
+Extensions: writing cache failed ([WinError 5] 拒绝访问。: 'C:\\Users\\Dixon\\AppData\\Roaming\\Blender Foundation\\Blender\\5.3\\extensions').
+NEW STILL: 05d C:\Users\Dixon\Documents\ChatGPT\rebalance video\work\stage3-r3\20261204-173025\plates\05d.png
+00:16.844  cycles           | WARNING Maximum number of closures exceeded: 65 > 64
+00:20.922  render           | Saved: 'C:\Users\Dixon\Documents\ChatGPT\rebalance video\work\stage3-r3\20261204-173025\plates\05b.png'
+Extensions: writing cache failed ([WinError 5] 拒绝访问。: 'C:\\Users\\Dixon\\AppData\\Roaming\\Blender Foundation\\Blender\\5.3\\extensions').
+NEW STILL: 05b C:\Users\Dixon\Documents\ChatGPT\rebalance video\work\stage3-r3\20261204-173025\plates\05b.png
+00:21.079  cycles           | WARNING Maximum number of closures exceeded: 65 > 64
+00:25.750  render           | Saved: 'C:\Users\Dixon\Documents\ChatGPT\rebalance video\work\stage3-r3\20261204-173025\plates\05a.png'
+Extensions: writing cache failed ([WinError 5] 拒绝访问。: 'C:\\Users\\Dixon\\AppData\\Roaming\\Blender Foundation\\Blender\\5.3\\extensions').
+NEW STILL: 05a C:\Users\Dixon\Documents\ChatGPT\rebalance video\work\stage3-r3\20261204-173025\plates\05a.png
+00:25.938  cycles           | WARNING Maximum number of closures exceeded: 65 > 64
+00:29.704  render           | Saved: 'C:\Users\Dixon\Documents\ChatGPT\rebalance video\work\stage3-r3\20261204-173025\plates\05c.png'
+Extensions: writing cache failed ([WinError 5] 拒绝访问。: 'C:\\Users\\Dixon\\AppData\\Roaming\\Blender Foundation\\Blender\\5.3\\extensions').
+NEW STILL: 05c C:\Users\Dixon\Documents\ChatGPT\rebalance video\work\stage3-r3\20261204-173025\plates\05c.png
+00:29.860  cycles           | WARNING Maximum number of closures exceeded: 65 > 64
+00:39.219  render           | Saved: 'C:\Users\Dixon\Documents\ChatGPT\rebalance video\work\stage3-r3\20261204-173025\plates\01.png'
+Extensions: writing cache failed ([WinError 5] 拒绝访问。: 'C:\\Users\\Dixon\\AppData\\Roaming\\Blender Foundation\\Blender\\5.3\\extensions').
+NEW STILL: 01 C:\Users\Dixon\Documents\ChatGPT\rebalance video\work\stage3-r3\20261204-173025\plates\01.png
+00:39.563  cycles           | WARNING Maximum number of closures exceeded: 65 > 64
+00:48.672  render           | Saved: 'C:\Users\Dixon\Documents\ChatGPT\rebalance video\work\stage3-r3\20261204-173025\plates\03.png'
+Extensions: writing cache failed ([WinError 5] 拒绝访问。: 'C:\\Users\\Dixon\\AppData\\Roaming\\Blender Foundation\\Blender\\5.3\\extensions').
+NEW STILL: 03 C:\Users\Dixon\Documents\ChatGPT\rebalance video\work\stage3-r3\20261204-173025\plates\03.png
+00:48.860  cycles           | WARNING Maximum number of closures exceeded: 65 > 64
+00:53.547  render           | Saved: 'C:\Users\Dixon\Documents\ChatGPT\rebalance video\work\stage3-r3\20261204-173025\plates\04a.png'
+Extensions: writing cache failed ([WinError 5] 拒绝访问。: 'C:\\Users\\Dixon\\AppData\\Roaming\\Blender Foundation\\Blender\\5.3\\extensions').
+NEW STILL: 04a C:\Users\Dixon\Documents\ChatGPT\rebalance video\work\stage3-r3\20261204-173025\plates\04a.png
+00:53.750  cycles           | WARNING Maximum number of closures exceeded: 65 > 64
+00:58.375  render           | Saved: 'C:\Users\Dixon\Documents\ChatGPT\rebalance video\work\stage3-r3\20261204-173025\plates\04b.png'
+Extensions: writing cache failed ([WinError 5] 拒绝访问。: 'C:\\Users\\Dixon\\AppData\\Roaming\\Blender Foundation\\Blender\\5.3\\extensions').
+NEW STILL: 04b C:\Users\Dixon\Documents\ChatGPT\rebalance video\work\stage3-r3\20261204-173025\plates\04b.png
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

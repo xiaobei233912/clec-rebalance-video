@@ -1,0 +1,103 @@
+{
+  "size": [
+    1080,
+    750
+  ],
+  "optics": {
+    "focal_mm": 100,
+    "projection": "perspective",
+    "elevation_deg": 6,
+    "azimuth_deg": 0,
+    "f_stop": 7.1,
+    "image_width_units": 7.65
+  },
+  "vessels": {
+    "QQQ": {
+      "base": [
+        294.58,
+        628.17
+      ],
+      "rim": [
+        290.34,
+        138.87
+      ],
+      "level": [
+        291.57,
+        280.65
+      ],
+      "bounds": [
+        [
+          201.19,
+          136.44
+        ],
+        [
+          392.75,
+          628.17
+        ]
+      ],
+      "target": [
+        207.29,
+        293.93
+      ],
+      "target_right": [
+        391.34,
+        293.93
+      ],
+      "level_right": [
+        391.24,
+        273.9
+      ]
+    },
+    "cash": {
+      "base": [
+        747.88,
+        628.17
+      ],
+      "rim": [
+        751.48,
+        138.87
+      ],
+      "level": [
+        748.98,
+        479.4
+      ],
+      "bounds": [
+        [
+          648.19,
+          136.44
+        ],
+        [
+          846.05,
+          628.17
+        ]
+      ]
+    }
+  },
+  "routes": [
+    {
+      "source": "QQQ",
+      "destination": "cash",
+      "center": [
+        521.39,
+        386.06
+      ],
+      "start": [
+        465.65,
+        328.94
+      ],
+      "end": [
+        576.94,
+        442.53
+      ]
+    }
+  ],
+  "render": {
+    "batch": "20261204-173025",
+    "blender": "5.3.0",
+    "samples": 384,
+    "seed": 22736,
+    "device": "GPU",
+    "denoiser": "OPTIX",
+    "fresh_quartz_meshes": 1
+  }
+}

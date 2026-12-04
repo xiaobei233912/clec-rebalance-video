@@ -1,0 +1,3572 @@
+{
+  "schema_version": 1,
+  "stage": 3,
+  "bpm": 75.0,
+  "unit": "万",
+  "parameters": {
+    "A0": 200,
+    "E": 5,
+    "H": 75,
+    "D": 4,
+    "r": 0.3,
+    "qqq_target_weight": 0.7
+  },
+  "scenarios": {
+    "ratio_up": {
+      "method": 1,
+      "annual_pct": 30,
+      "before": {
+        "QQQ": 91,
+        "cash": 30
+      },
+      "after": {
+        "QQQ": 84.7,
+        "cash": 36.3
+      },
+      "balances": {
+        "QQQ": 91,
+        "cash": 30
+      },
+      "total": 121,
+      "transfer": {
+        "source": "QQQ",
+        "destination": "cash",
+        "amount": 6.3,
+        "progress": 0.0
+      },
+      "h": 75,
+      "qld_principal": 0,
+      "qld_profit": 0,
+      "formula": "T = 121，目标 84.7 / 36.3",
+      "opening": {
+        "QQQ": 70,
+        "cash": 30
+      }
+    },
+    "ratio_down": {
+      "method": 1,
+      "annual_pct": -20,
+      "before": {
+        "QQQ": 56,
+        "cash": 30
+      },
+      "after": {
+        "QQQ": 60.2,
+        "cash": 25.8
+      },
+      "balances": {
+        "QQQ": 56,
+        "cash": 30
+      },
+      "total": 86,
+      "transfer": {
+        "source": "cash",
+        "destination": "QQQ",
+        "amount": 4.2,
+        "progress": 0.0
+      },
+      "h": 75,
+      "qld_principal": 0,
+      "qld_profit": 0,
+      "formula": "T = 86，目标 60.2 / 25.8",
+      "opening": {
+        "QQQ": 70,
+        "cash": 30
+      }
+    },
+    "smart_up": {
+      "method": 2,
+      "annual_pct": 20,
+      "before": {
+        "QQQ": 120,
+        "QLD": 55,
+        "cash": 60
+      },
+      "after": {
+        "QQQ": 120,
+        "QLD": 50.5,
+        "cash": 64.5
+      },
+      "balances": {
+        "QQQ": 120,
+        "QLD": 55,
+        "cash": 60
+      },
+      "total": 235,
+      "transfer": {
+        "source": "QLD",
+        "destination": "cash",
+        "amount": 4.5,
+        "progress": 0.0
+      },
+      "h": 75,
+      "qld_principal": 40,
+      "qld_profit": 15,
+      "formula": "P = 55 − 40 = 15，S = 30% × 15 = 4.5",
+      "opening": {
+        "QQQ": 100,
+        "cash": 60,
+        "QLD": 40
+      }
+    },
+    "smart_down": {
+      "method": 2,
+      "annual_pct": -20,
+      "before": {
+        "QQQ": 80,
+        "QLD": 25,
+        "cash": 60
+      },
+      "after": {
+        "QQQ": 80,
+        "QLD": 29,
+        "cash": 56
+      },
+      "balances": {
+        "QQQ": 80,
+        "QLD": 25,
+        "cash": 60
+      },
+      "total": 165,
+      "transfer": {
+        "source": "cash",
+        "destination": "QLD",
+        "amount": 4,
+        "progress": 0.0
+      },
+      "h": 75,
+      "qld_principal": 25,
+      "qld_profit": 0,
+      "formula": "D = 4",
+      "opening": {
+        "QQQ": 100,
+        "cash": 60,
+        "QLD": 40
+      }
+    },
+    "defense_high": {
+      "method": 3,
+      "annual_pct": -20,
+      "before": {
+        "QQQ": 80,
+        "QLD": 25,
+        "cash": 90
+      },
+      "after": {
+        "QQQ": 80,
+        "QLD": 29,
+        "cash": 86
+      },
+      "balances": {
+        "QQQ": 80,
+        "QLD": 25,
+        "cash": 90
+      },
+      "total": 195,
+      "transfer": {
+        "source": "cash",
+        "destination": "QLD",
+        "amount": 4,
+        "progress": 0.0
+      },
+      "h": 75,
+      "qld_principal": 25,
+      "qld_profit": 0,
+      "formula": "90 − 4 = 86 ≥ 75"
+    },
+    "defense_low": {
+      "method": 3,
+      "annual_pct": -20,
+      "before": {
+        "QQQ": 80,
+        "QLD": 25,
+        "cash": 60
+      },
+      "after": {
+        "QQQ": 76,
+        "QLD": 29,
+        "cash": 60
+      },
+      "balances": {
+        "QQQ": 80,
+        "QLD": 25,
+        "cash": 60
+      },
+      "total": 165,
+      "transfer": {
+        "source": "QQQ",
+        "destination": "QLD",
+        "amount": 4,
+        "progress": 0.0
+      },
+      "h": 75,
+      "qld_principal": 25,
+      "qld_profit": 0,
+      "formula": "60 − 4 = 56 < 75"
+    },
+    "active_high": {
+      "method": 4,
+      "annual_pct": 20,
+      "before": {
+        "QQQ": 120,
+        "QLD": 55,
+        "cash": 90
+      },
+      "after": {
+        "QQQ": 124.5,
+        "QLD": 50.5,
+        "cash": 90
+      },
+      "balances": {
+        "QQQ": 120,
+        "QLD": 55,
+        "cash": 90
+      },
+      "total": 265,
+      "transfer": {
+        "source": "QLD",
+        "destination": "QQQ",
+        "amount": 4.5,
+        "progress": 0.0
+      },
+      "h": 75,
+      "qld_principal": 40,
+      "qld_profit": 15,
+      "formula": "P = 55 − 40 = 15，S = 30% × 15 = 4.5，90 ≥ 75"
+    },
+    "active_low": {
+      "method": 4,
+      "annual_pct": 20,
+      "before": {
+        "QQQ": 120,
+        "QLD": 55,
+        "cash": 60
+      },
+      "after": {
+        "QQQ": 120,
+        "QLD": 50.5,
+        "cash": 64.5
+      },
+      "balances": {
+        "QQQ": 120,
+        "QLD": 55,
+        "cash": 60
+      },
+      "total": 235,
+      "transfer": {
+        "source": "QLD",
+        "destination": "cash",
+        "amount": 4.5,
+        "progress": 0.0
+      },
+      "h": 75,
+      "qld_principal": 40,
+      "qld_profit": 15,
+      "formula": "P = 55 − 40 = 15，S = 30% × 15 = 4.5，60 < 75"
+    }
+  },
+  "cash_77": [
+    {
+      "year": "上涨年",
+      "expression": "77 ≥ 75",
+      "result": true
+    },
+    {
+      "year": "下跌年",
+      "expression": "77 − 4 = 73，73 ≥ 75",
+      "result": false
+    }
+  ],
+  "style_frames": {
+    "01": {
+      "panels": [
+        {
+          "method": 2,
+          "annual_pct": 20,
+          "before": {
+            "QQQ": 120,
+            "QLD": 55,
+            "cash": 60
+          },
+          "after": {
+            "QQQ": 120,
+            "QLD": 50.5,
+            "cash": 64.5
+          },
+          "balances": {
+            "QQQ": 120,
+            "QLD": 55,
+            "cash": 60
+          },
+          "total": 235,
+          "transfer": {
+            "source": "QLD",
+            "destination": "cash",
+            "amount": 4.5,
+            "progress": 0.0
+          },
+          "h": 75,
+          "qld_principal": 40,
+          "qld_profit": 15,
+          "formula": "P = 55 − 40 = 15，S = 30% × 15 = 4.5"
+        }
+      ]
+    },
+    "02": {
+      "panels": [
+        {
+          "method": 1,
+          "annual_pct": 30,
+          "before": {
+            "QQQ": 91,
+            "cash": 30
+          },
+          "after": {
+            "QQQ": 84.7,
+            "cash": 36.3
+          },
+          "balances": {
+            "QQQ": 88.9,
+            "cash": 32.1
+          },
+          "total": 121,
+          "transfer": {
+            "source": "QQQ",
+            "destination": "cash",
+            "amount": 6.3,
+            "progress": 0.3333333333333333
+          },
+          "h": 75,
+          "qld_principal": 0,
+          "qld_profit": 0,
+          "formula": "T = 121，目标 84.7 / 36.3"
+        }
+      ]
+    },
+    "03": {
+      "panels": [
+        {
+          "method": 2,
+          "annual_pct": -20,
+          "before": {
+            "QQQ": 80,
+            "QLD": 25,
+            "cash": 60
+          },
+          "after": {
+            "QQQ": 80,
+            "QLD": 29,
+            "cash": 56
+          },
+          "balances": {
+            "QQQ": 80,
+            "QLD": 27,
+            "cash": 58
+          },
+          "total": 165,
+          "transfer": {
+            "source": "cash",
+            "destination": "QLD",
+            "amount": 4,
+            "progress": 0.5
+          },
+          "h": 75,
+          "qld_principal": 27,
+          "qld_profit": 0,
+          "formula": "D = 4"
+        }
+      ]
+    },
+    "04": {
+      "panels": [
+        {
+          "method": 3,
+          "annual_pct": -20,
+          "before": {
+            "QQQ": 80,
+            "QLD": 25,
+            "cash": 90
+          },
+          "after": {
+            "QQQ": 80,
+            "QLD": 29,
+            "cash": 86
+          },
+          "balances": {
+            "QQQ": 80,
+            "QLD": 29,
+            "cash": 86
+          },
+          "total": 195,
+          "transfer": {
+            "source": "cash",
+            "destination": "QLD",
+            "amount": 4,
+            "progress": 1.0
+          },
+          "h": 75,
+          "qld_principal": 29,
+          "qld_profit": 0,
+          "formula": "90 − 4 = 86 ≥ 75"
+        },
+        {
+          "method": 3,
+          "annual_pct": -20,
+          "before": {
+            "QQQ": 80,
+            "QLD": 25,
+            "cash": 60
+          },
+          "after": {
+            "QQQ": 76,
+            "QLD": 29,
+            "cash": 60
+          },
+          "balances": {
+            "QQQ": 76,
+            "QLD": 29,
+            "cash": 60
+          },
+          "total": 165,
+          "transfer": {
+            "source": "QQQ",
+            "destination": "QLD",
+            "amount": 4,
+            "progress": 1.0
+          },
+          "h": 75,
+          "qld_principal": 29,
+          "qld_profit": 0,
+          "formula": "60 − 4 = 56 < 75"
+        }
+      ]
+    },
+    "05": {
+      "panels": [
+        {
+          "method": 1,
+          "annual_pct": 30,
+          "before": {
+            "QQQ": 91,
+            "cash": 30
+          },
+          "after": {
+            "QQQ": 84.7,
+            "cash": 36.3
+          },
+          "balances": {
+            "QQQ": 84.7,
+            "cash": 36.3
+          },
+          "total": 121,
+          "transfer": {
+            "source": "QQQ",
+            "destination": "cash",
+            "amount": 6.3,
+            "progress": 1.0
+          },
+          "h": 75,
+          "qld_principal": 0,
+          "qld_profit": 0,
+          "formula": "T = 121，目标 84.7 / 36.3"
+        },
+        {
+          "method": 2,
+          "annual_pct": 20,
+          "before": {
+            "QQQ": 120,
+            "QLD": 55,
+            "cash": 60
+          },
+          "after": {
+            "QQQ": 120,
+            "QLD": 50.5,
+            "cash": 64.5
+          },
+          "balances": {
+            "QQQ": 120,
+            "QLD": 50.5,
+            "cash": 64.5
+          },
+          "total": 235,
+          "transfer": {
+            "source": "QLD",
+            "destination": "cash",
+            "amount": 4.5,
+            "progress": 1.0
+          },
+          "h": 75,
+          "qld_principal": 40,
+          "qld_profit": 10.5,
+          "formula": "P = 55 − 40 = 15，S = 30% × 15 = 4.5"
+        },
+        {
+          "method": 3,
+          "annual_pct": -20,
+          "before": {
+            "QQQ": 80,
+            "QLD": 25,
+            "cash": 60
+          },
+          "after": {
+            "QQQ": 76,
+            "QLD": 29,
+            "cash": 60
+          },
+          "balances": {
+            "QQQ": 76,
+            "QLD": 29,
+            "cash": 60
+          },
+          "total": 165,
+          "transfer": {
+            "source": "QQQ",
+            "destination": "QLD",
+            "amount": 4,
+            "progress": 1.0
+          },
+          "h": 75,
+          "qld_principal": 29,
+          "qld_profit": 0,
+          "formula": "60 − 4 = 56 < 75"
+        },
+        {
+          "method": 4,
+          "annual_pct": 20,
+          "before": {
+            "QQQ": 120,
+            "QLD": 55,
+            "cash": 90
+          },
+          "after": {
+            "QQQ": 124.5,
+            "QLD": 50.5,
+            "cash": 90
+          },
+          "balances": {
+            "QQQ": 124.5,
+            "QLD": 50.5,
+            "cash": 90
+          },
+          "total": 265,
+          "transfer": {
+            "source": "QLD",
+            "destination": "QQQ",
+            "amount": 4.5,
+            "progress": 1.0
+          },
+          "h": 75,
+          "qld_principal": 40,
+          "qld_profit": 10.5,
+          "formula": "P = 55 − 40 = 15，S = 30% × 15 = 4.5，90 ≥ 75"
+        }
+      ]
+    }
+  },
+  "style_frames_v2": {
+    "01": {
+      "panels": [
+        {
+          "method": 2,
+          "annual_pct": 20,
+          "before": {
+            "QQQ": 120,
+            "QLD": 55,
+            "cash": 60
+          },
+          "after": {
+            "QQQ": 120,
+            "QLD": 50.5,
+            "cash": 64.5
+          },
+          "balances": {
+            "QQQ": 120,
+            "QLD": 55,
+            "cash": 60
+          },
+          "total": 235,
+          "transfer": {
+            "source": "QLD",
+            "destination": "cash",
+            "amount": 4.5,
+            "progress": 0.0
+          },
+          "h": 75,
+          "qld_principal": 40,
+          "qld_profit": 15,
+          "formula": "P = 55 − 40 = 15，S = 30% × 15 = 4.5"
+        }
+      ]
+    },
+    "02": {
+      "panels": [
+        {
+          "method": 1,
+          "annual_pct": 30,
+          "before": {
+            "QQQ": 91,
+            "cash": 30
+          },
+          "after": {
+            "QQQ": 84.7,
+            "cash": 36.3
+          },
+          "balances": {
+            "QQQ": 91,
+            "cash": 30
+          },
+          "total": 121,
+          "transfer": {
+            "source": "QQQ",
+            "destination": "cash",
+            "amount": 6.3,
+            "progress": 0.0
+          },
+          "h": 75,
+          "qld_principal": 0,
+          "qld_profit": 0,
+          "formula": "T = 121，目标 84.7 / 36.3"
+        }
+      ]
+    },
+    "03": {
+      "panels": [
+        {
+          "method": 2,
+          "annual_pct": -20,
+          "before": {
+            "QQQ": 80,
+            "QLD": 25,
+            "cash": 60
+          },
+          "after": {
+            "QQQ": 80,
+            "QLD": 29,
+            "cash": 56
+          },
+          "balances": {
+            "QQQ": 80,
+            "QLD": 27,
+            "cash": 58
+          },
+          "total": 165,
+          "transfer": {
+            "source": "cash",
+            "destination": "QLD",
+            "amount": 4,
+            "progress": 0.5
+          },
+          "h": 75,
+          "qld_principal": 27,
+          "qld_profit": 0,
+          "formula": "D = 4"
+        }
+      ]
+    },
+    "04": {
+      "panels": [
+        {
+          "method": 3,
+          "annual_pct": -20,
+          "before": {
+            "QQQ": 80,
+            "QLD": 25,
+            "cash": 90
+          },
+          "after": {
+            "QQQ": 80,
+            "QLD": 29,
+            "cash": 86
+          },
+          "balances": {
+            "QQQ": 80,
+            "QLD": 25,
+            "cash": 90
+          },
+          "total": 195,
+          "transfer": {
+            "source": "cash",
+            "destination": "QLD",
+            "amount": 4,
+            "progress": 0.0
+          },
+          "h": 75,
+          "qld_principal": 25,
+          "qld_profit": 0,
+          "formula": "90 − 4 = 86 ≥ 75"
+        },
+        {
+          "method": 3,
+          "annual_pct": -20,
+          "before": {
+            "QQQ": 80,
+            "QLD": 25,
+            "cash": 60
+          },
+          "after": {
+            "QQQ": 76,
+            "QLD": 29,
+            "cash": 60
+          },
+          "balances": {
+            "QQQ": 80,
+            "QLD": 25,
+            "cash": 60
+          },
+          "total": 165,
+          "transfer": {
+            "source": "QQQ",
+            "destination": "QLD",
+            "amount": 4,
+            "progress": 0.0
+          },
+          "h": 75,
+          "qld_principal": 25,
+          "qld_profit": 0,
+          "formula": "60 − 4 = 56 < 75"
+        }
+      ]
+    },
+    "05": {
+      "panels": [
+        {
+          "method": 1,
+          "annual_pct": 30,
+          "before": {
+            "QQQ": 91,
+            "cash": 30
+          },
+          "after": {
+            "QQQ": 84.7,
+            "cash": 36.3
+          },
+          "balances": {
+            "QQQ": 91,
+            "cash": 30
+          },
+          "total": 121,
+          "transfer": {
+            "source": "QQQ",
+            "destination": "cash",
+            "amount": 6.3,
+            "progress": 0.0
+          },
+          "h": 75,
+          "qld_principal": 0,
+          "qld_profit": 0,
+          "formula": "T = 121，目标 84.7 / 36.3"
+        },
+        {
+          "method": 2,
+          "annual_pct": 20,
+          "before": {
+            "QQQ": 120,
+            "QLD": 55,
+            "cash": 60
+          },
+          "after": {
+            "QQQ": 120,
+            "QLD": 50.5,
+            "cash": 64.5
+          },
+          "balances": {
+            "QQQ": 120,
+            "QLD": 50.5,
+            "cash": 64.5
+          },
+          "total": 235,
+          "transfer": {
+            "source": "QLD",
+            "destination": "cash",
+            "amount": 4.5,
+            "progress": 1.0
+          },
+          "h": 75,
+          "qld_principal": 40,
+          "qld_profit": 10.5,
+          "formula": "P = 55 − 40 = 15，S = 30% × 15 = 4.5"
+        },
+        {
+          "method": 3,
+          "annual_pct": -20,
+          "before": {
+            "QQQ": 80,
+            "QLD": 25,
+            "cash": 60
+          },
+          "after": {
+            "QQQ": 76,
+            "QLD": 29,
+            "cash": 60
+          },
+          "balances": {
+            "QQQ": 76,
+            "QLD": 29,
+            "cash": 60
+          },
+          "total": 165,
+          "transfer": {
+            "source": "QQQ",
+            "destination": "QLD",
+            "amount": 4,
+            "progress": 1.0
+          },
+          "h": 75,
+          "qld_principal": 29,
+          "qld_profit": 0,
+          "formula": "60 − 4 = 56 < 75"
+        },
+        {
+          "method": 4,
+          "annual_pct": 20,
+          "before": {
+            "QQQ": 120,
+            "QLD": 55,
+            "cash": 90
+          },
+          "after": {
+            "QQQ": 124.5,
+            "QLD": 50.5,
+            "cash": 90
+          },
+          "balances": {
+            "QQQ": 124.5,
+            "QLD": 50.5,
+            "cash": 90
+          },
+          "total": 265,
+          "transfer": {
+            "source": "QLD",
+            "destination": "QQQ",
+            "amount": 4.5,
+            "progress": 1.0
+          },
+          "h": 75,
+          "qld_principal": 40,
+          "qld_profit": 10.5,
+          "formula": "P = 55 − 40 = 15，S = 30% × 15 = 4.5，90 ≥ 75"
+        }
+      ]
+    }
+  },
+  "film": {
+    "fps": 30,
+    "total_frames": 7720,
+    "cash_reference_example": 77,
+    "chapter_names": [
+      "开场",
+      "三种资产",
+      "全组合比例再平衡",
+      "聪明再平衡",
+      "弹性 1.0 / 防守型",
+      "弹性 2.0 / 积极型",
+      "四种方法，四选一"
+    ],
+    "chapter_starts": [
+      0,
+      392,
+      1713,
+      3076,
+      4612,
+      6046,
+      7251,
+      7720
+    ],
+    "rects": {
+      "full": [
+        [
+          0,
+          0,
+          540,
+          960
+        ]
+      ],
+      "single": [
+        [
+          0,
+          176,
+          540,
+          375
+        ]
+      ],
+      "split": [
+        [
+          20,
+          240,
+          500,
+          170
+        ],
+        [
+          20,
+          499,
+          500,
+          170
+        ]
+      ],
+      "grid": [
+        [
+          29,
+          250,
+          220,
+          160
+        ],
+        [
+          255,
+          250,
+          220,
+          160
+        ],
+        [
+          29,
+          520,
+          220,
+          160
+        ],
+        [
+          255,
+          520,
+          220,
+          160
+        ]
+      ]
+    },
+    "fade_frames": 12,
+    "opening_action_frame": 2,
+    "music": {
+      "analysis": "assets/music/analysis.json",
+      "duration": 257.3261458333333,
+      "section_times": [
+        0.0,
+        13.07,
+        60.98,
+        63.31,
+        80.6,
+        87.37,
+        94.59,
+        100.93,
+        124.44,
+        145.64,
+        185.82,
+        208.43,
+        215.93,
+        257.3261458333333
+      ],
+      "beat_times": [
+        0.08,
+        0.81,
+        1.58,
+        2.36,
+        3.16,
+        3.89,
+        4.67,
+        5.42,
+        6.2,
+        6.91,
+        7.65,
+        8.37,
+        9.13,
+        9.94,
+        10.72,
+        11.47,
+        12.23,
+        13.07,
+        13.84,
+        14.6,
+        15.34,
+        16.12,
+        16.89,
+        17.68,
+        18.45,
+        19.22,
+        19.99,
+        20.79,
+        21.59,
+        22.39,
+        23.17,
+        23.89,
+        24.64,
+        25.4,
+        26.21,
+        27.03,
+        27.83,
+        28.62,
+        29.42,
+        30.31,
+        31.18,
+        32.1,
+        32.9,
+        33.7,
+        34.5,
+        35.29,
+        36.1,
+        36.9,
+        37.7,
+        38.49,
+        39.23,
+        39.98,
+        40.7,
+        41.43,
+        42.22,
+        43.0,
+        43.74,
+        44.49,
+        45.3,
+        46.08,
+        46.85,
+        47.6,
+        48.37,
+        49.15,
+        49.94,
+        50.74,
+        51.54,
+        52.33,
+        53.1,
+        53.92,
+        54.72,
+        55.52,
+        56.32,
+        57.11,
+        57.92,
+        58.74,
+        59.52,
+        60.25,
+        60.98,
+        61.79,
+        62.55,
+        63.31,
+        64.07,
+        64.82,
+        65.61,
+        66.43,
+        67.24,
+        68.07,
+        68.93,
+        69.7,
+        70.48,
+        71.25,
+        72.02,
+        72.81,
+        73.58,
+        74.37,
+        75.14,
+        75.88,
+        76.67,
+        77.47,
+        78.27,
+        79.06,
+        79.86,
+        80.6,
+        81.34,
+        82.09,
+        82.86,
+        83.67,
+        84.39,
+        85.1,
+        85.87,
+        86.64,
+        87.37,
+        88.15,
+        88.93,
+        89.71,
+        90.5,
+        91.3,
+        92.15,
+        92.97,
+        93.8,
+        94.59,
+        95.46,
+        96.27,
+        97.09,
+        97.89,
+        98.63,
+        99.42,
+        100.18,
+        100.93,
+        101.73,
+        102.55,
+        103.41,
+        104.19,
+        105.01,
+        105.8,
+        106.62,
+        107.41,
+        108.21,
+        109.01,
+        109.83,
+        110.62,
+        111.39,
+        112.16,
+        112.88,
+        113.63,
+        114.41,
+        115.14,
+        115.94,
+        116.72,
+        117.53,
+        118.28,
+        119.09,
+        119.8,
+        120.59,
+        121.37,
+        122.13,
+        122.9,
+        123.64,
+        124.44,
+        125.24,
+        126.02,
+        126.77,
+        127.57,
+        128.32,
+        129.08,
+        129.88,
+        130.61,
+        131.36,
+        132.11,
+        132.99,
+        133.81,
+        134.6,
+        135.39,
+        136.16,
+        136.94,
+        137.7,
+        138.45,
+        139.24,
+        140.04,
+        140.85,
+        141.64,
+        142.45,
+        143.24,
+        144.03,
+        144.81,
+        145.64,
+        146.46,
+        147.34,
+        148.16,
+        148.96,
+        149.76,
+        150.55,
+        151.34,
+        152.15,
+        152.93,
+        153.72,
+        154.48,
+        155.26,
+        156.0,
+        156.76,
+        157.49,
+        158.28,
+        159.06,
+        159.75,
+        160.52,
+        161.28,
+        162.12,
+        162.9,
+        163.68,
+        164.46,
+        165.22,
+        166.02,
+        166.79,
+        167.59,
+        168.37,
+        169.18,
+        169.97,
+        170.77,
+        171.56,
+        172.35,
+        173.12,
+        173.86,
+        174.61,
+        175.42,
+        176.31,
+        177.12,
+        177.99,
+        178.85,
+        179.68,
+        180.5,
+        181.29,
+        182.07,
+        182.81,
+        183.56,
+        184.31,
+        185.07,
+        185.82,
+        186.61,
+        187.35,
+        188.2,
+        189.02,
+        189.81,
+        190.59,
+        191.36,
+        192.08,
+        192.87,
+        193.63,
+        194.39,
+        195.12,
+        195.93,
+        196.72,
+        197.53,
+        198.32,
+        199.12,
+        199.92,
+        200.72,
+        201.52,
+        202.33,
+        203.13,
+        203.91,
+        204.6,
+        205.31,
+        206.05,
+        206.83,
+        207.6,
+        208.43,
+        209.23,
+        210.01,
+        210.78,
+        211.51,
+        212.26,
+        213.0,
+        213.77,
+        214.49,
+        215.23,
+        215.93,
+        216.76,
+        217.6,
+        218.38,
+        219.15,
+        219.91,
+        220.68,
+        221.49,
+        222.3,
+        223.06,
+        223.86,
+        224.67,
+        225.46,
+        226.27,
+        227.07,
+        227.86,
+        228.66,
+        229.5,
+        230.24,
+        230.99,
+        231.73,
+        232.48,
+        233.19,
+        233.98,
+        234.76,
+        235.58,
+        236.39,
+        237.13,
+        237.9,
+        238.66,
+        239.45,
+        240.19,
+        240.96,
+        241.71,
+        242.5,
+        243.3,
+        244.09,
+        244.88,
+        245.69,
+        246.42,
+        247.13,
+        247.92,
+        248.7,
+        249.45,
+        250.23,
+        251.01,
+        251.81,
+        252.6,
+        253.4,
+        254.2
+      ]
+    },
+    "beats": [
+      2,
+      24,
+      47,
+      71,
+      95,
+      117,
+      140,
+      163,
+      186,
+      207,
+      230,
+      251,
+      274,
+      298,
+      322,
+      344,
+      367,
+      392,
+      415,
+      438,
+      460,
+      484,
+      507,
+      530,
+      554,
+      577,
+      600,
+      624,
+      648,
+      672,
+      695,
+      717,
+      739,
+      762,
+      786,
+      811,
+      835,
+      859,
+      883,
+      909,
+      935,
+      963,
+      987,
+      1011,
+      1035,
+      1059,
+      1083,
+      1107,
+      1131,
+      1155,
+      1177,
+      1199,
+      1221,
+      1243,
+      1267,
+      1290,
+      1312,
+      1335,
+      1359,
+      1382,
+      1406,
+      1428,
+      1451,
+      1474,
+      1498,
+      1522,
+      1546,
+      1570,
+      1593,
+      1618,
+      1642,
+      1666,
+      1690,
+      1713,
+      1738,
+      1762,
+      1786,
+      1808,
+      1829,
+      1854,
+      1876,
+      1899,
+      1922,
+      1945,
+      1968,
+      1993,
+      2017,
+      2042,
+      2068,
+      2091,
+      2114,
+      2138,
+      2161,
+      2184,
+      2207,
+      2231,
+      2254,
+      2276,
+      2300,
+      2324,
+      2348,
+      2372,
+      2396,
+      2418,
+      2440,
+      2463,
+      2486,
+      2510,
+      2532,
+      2553,
+      2576,
+      2599,
+      2621,
+      2644,
+      2668,
+      2691,
+      2715,
+      2739,
+      2764,
+      2789,
+      2814,
+      2838,
+      2864,
+      2888,
+      2913,
+      2937,
+      2959,
+      2983,
+      3005,
+      3028,
+      3052,
+      3076,
+      3102,
+      3126,
+      3150,
+      3174,
+      3199,
+      3222,
+      3246,
+      3270,
+      3295,
+      3319,
+      3342,
+      3365,
+      3386,
+      3409,
+      3432,
+      3454,
+      3478,
+      3502,
+      3526,
+      3548,
+      3573,
+      3594,
+      3618,
+      3641,
+      3664,
+      3687,
+      3709,
+      3733,
+      3757,
+      3781,
+      3803,
+      3827,
+      3850,
+      3872,
+      3896,
+      3918,
+      3941,
+      3963,
+      3990,
+      4014,
+      4038,
+      4062,
+      4085,
+      4108,
+      4131,
+      4154,
+      4177,
+      4201,
+      4226,
+      4249,
+      4274,
+      4297,
+      4321,
+      4344,
+      4369,
+      4394,
+      4420,
+      4445,
+      4469,
+      4493,
+      4516,
+      4540,
+      4564,
+      4588,
+      4612,
+      4634,
+      4658,
+      4680,
+      4703,
+      4725,
+      4748,
+      4772,
+      4792,
+      4816,
+      4838,
+      4864,
+      4887,
+      4910,
+      4934,
+      4957,
+      4981,
+      5004,
+      5028,
+      5051,
+      5075,
+      5099,
+      5123,
+      5147,
+      5170,
+      5194,
+      5216,
+      5238,
+      5263,
+      5289,
+      5314,
+      5340,
+      5366,
+      5390,
+      5415,
+      5439,
+      5462,
+      5484,
+      5507,
+      5529,
+      5552,
+      5575,
+      5598,
+      5620,
+      5646,
+      5671,
+      5694,
+      5718,
+      5741,
+      5762,
+      5786,
+      5809,
+      5832,
+      5854,
+      5878,
+      5902,
+      5926,
+      5950,
+      5974,
+      5998,
+      6022,
+      6046,
+      6070,
+      6094,
+      6117,
+      6138,
+      6159,
+      6182,
+      6205,
+      6228,
+      6253,
+      6277,
+      6300,
+      6323,
+      6345,
+      6368,
+      6390,
+      6413,
+      6435,
+      6457,
+      6478,
+      6503,
+      6528,
+      6551,
+      6574,
+      6597,
+      6620,
+      6645,
+      6669,
+      6692,
+      6716,
+      6740,
+      6764,
+      6788,
+      6812,
+      6836,
+      6860,
+      6885,
+      6907,
+      6930,
+      6952,
+      6974,
+      6996,
+      7019,
+      7043,
+      7067,
+      7092,
+      7114,
+      7137,
+      7160,
+      7184,
+      7206,
+      7229,
+      7251,
+      7275,
+      7299,
+      7323,
+      7346,
+      7371,
+      7393,
+      7414,
+      7438,
+      7461,
+      7484,
+      7507,
+      7530,
+      7554,
+      7578,
+      7602,
+      7626
+    ],
+    "cues": [
+      {
+        "id": "drop",
+        "chapter": 0,
+        "start": 0,
+        "heading": "开场",
+        "lines": [],
+        "formula": "",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 0,
+        "new_characters": 0,
+        "required_seconds": 0.0,
+        "reading_min_frames": 0,
+        "end": 94,
+        "segments": [
+          {
+            "start": 0,
+            "end": 2,
+            "keys": [
+              "opening_full"
+            ],
+            "u0": 0,
+            "u1": 0
+          },
+          {
+            "start": 2,
+            "end": 94,
+            "keys": [
+              "opening_full"
+            ],
+            "u0": 0,
+            "u1": 0.24
+          }
+        ],
+        "layout": "full"
+      },
+      {
+        "id": "opening_title",
+        "chapter": 0,
+        "start": 94,
+        "heading": "四种再平衡方式",
+        "lines": [
+          "同样的三种资产",
+          "不同的调仓规则"
+        ],
+        "formula": "",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 0,
+        "new_characters": 14,
+        "required_seconds": 3.08,
+        "reading_min_frames": 105,
+        "end": 392,
+        "segments": [
+          {
+            "start": 94,
+            "end": 392,
+            "keys": [
+              "opening_full"
+            ],
+            "u0": 0.24,
+            "u1": 1
+          }
+        ],
+        "layout": "full"
+      },
+      {
+        "id": "asset_qqq",
+        "chapter": 1,
+        "start": 392,
+        "heading": "QQQ",
+        "lines": [
+          "追踪纳斯达克 100 指数"
+        ],
+        "formula": "",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 0,
+        "new_characters": 11,
+        "required_seconds": 2.42,
+        "reading_min_frames": 85,
+        "end": 514,
+        "segments": [
+          {
+            "start": 392,
+            "end": 418,
+            "keys": [
+              "setup_QQQ"
+            ],
+            "u0": 0,
+            "u1": 1
+          },
+          {
+            "start": 418,
+            "end": 514,
+            "keys": [
+              "setup_QQQ"
+            ],
+            "u0": 1,
+            "u1": 1
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "asset_qld",
+        "chapter": 1,
+        "start": 514,
+        "heading": "QLD",
+        "lines": [
+          "追求指数每日两倍的杠杆基金",
+          "长期收益未必为两倍"
+        ],
+        "formula": "",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 0,
+        "new_characters": 22,
+        "required_seconds": 4.84,
+        "reading_min_frames": 158,
+        "end": 686,
+        "segments": [
+          {
+            "start": 514,
+            "end": 540,
+            "keys": [
+              "setup_QLD"
+            ],
+            "u0": 0,
+            "u1": 1
+          },
+          {
+            "start": 540,
+            "end": 686,
+            "keys": [
+              "setup_QLD"
+            ],
+            "u0": 1,
+            "u1": 1
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "asset_cash",
+        "chapter": 1,
+        "start": 686,
+        "heading": "现金",
+        "lines": [
+          "现金及类现金防守部位"
+        ],
+        "formula": "",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 0,
+        "new_characters": 10,
+        "required_seconds": 2.2,
+        "reading_min_frames": 78,
+        "end": 814,
+        "segments": [
+          {
+            "start": 686,
+            "end": 712,
+            "keys": [
+              "setup_cash"
+            ],
+            "u0": 0,
+            "u1": 1
+          },
+          {
+            "start": 712,
+            "end": 814,
+            "keys": [
+              "setup_cash"
+            ],
+            "u0": 1,
+            "u1": 1
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "year_basis",
+        "chapter": 1,
+        "start": 814,
+        "heading": "怎样判断涨跌",
+        "lines": [
+          "每年检查一次",
+          "涨跌只看 QQQ 全年表现"
+        ],
+        "formula": "",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 0,
+        "new_characters": 17,
+        "required_seconds": 3.74,
+        "reading_min_frames": 125,
+        "end": 964,
+        "segments": [
+          {
+            "start": 814,
+            "end": 840,
+            "keys": [
+              "setup_front"
+            ],
+            "u0": 0,
+            "u1": 1
+          },
+          {
+            "start": 840,
+            "end": 964,
+            "keys": [
+              "setup_front"
+            ],
+            "u0": 1,
+            "u1": 1
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "profit",
+        "chapter": 1,
+        "start": 964,
+        "heading": "本年利润",
+        "lines": [
+          "只算 QLD 本年利润"
+        ],
+        "formula": "P = 年末 QLD − 年初 QLD",
+        "note": "无新增投入时",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 21,
+        "new_characters": 28,
+        "required_seconds": 6.16,
+        "reading_min_frames": 218,
+        "end": 1184,
+        "segments": [
+          {
+            "start": 964,
+            "end": 1184,
+            "keys": [
+              "setup_P"
+            ],
+            "u0": 0,
+            "u1": 0
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "initial",
+        "chapter": 1,
+        "start": 1184,
+        "heading": "固定补入额",
+        "lines": [
+          "初始资产基准固定"
+        ],
+        "formula": "A₀ = 200 万",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 21,
+        "new_characters": 15,
+        "required_seconds": 3.3,
+        "reading_min_frames": 132,
+        "end": 1355,
+        "segments": [
+          {
+            "start": 1184,
+            "end": 1355,
+            "keys": [
+              "setup_D"
+            ],
+            "u0": 0,
+            "u1": 0
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "dose",
+        "chapter": 1,
+        "start": 1355,
+        "heading": "固定补入额",
+        "lines": [
+          "下跌补固定额"
+        ],
+        "formula": "D = A₀ × 2% = 4 万",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 21,
+        "new_characters": 16,
+        "required_seconds": 3.52,
+        "reading_min_frames": 139,
+        "end": 1496,
+        "segments": [
+          {
+            "start": 1355,
+            "end": 1496,
+            "keys": [
+              "setup_D"
+            ],
+            "u0": 0,
+            "u1": 0
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "reserve",
+        "chapter": 1,
+        "start": 1496,
+        "heading": "现金参考线",
+        "lines": [
+          "十五年生活费"
+        ],
+        "formula": "H = 15 × 5 = 75 万",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 21,
+        "new_characters": 16,
+        "required_seconds": 3.52,
+        "reading_min_frames": 139,
+        "end": 1637,
+        "segments": [
+          {
+            "start": 1496,
+            "end": 1637,
+            "keys": [
+              "setup_H"
+            ],
+            "u0": 0,
+            "u1": 0
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "choice",
+        "chapter": 1,
+        "start": 1637,
+        "heading": "选择一种方法",
+        "lines": [
+          "四种方法，四选一"
+        ],
+        "formula": "",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 0,
+        "new_characters": 8,
+        "required_seconds": 2.0,
+        "reading_min_frames": 72,
+        "end": 1713,
+        "segments": [
+          {
+            "start": 1637,
+            "end": 1713,
+            "keys": [
+              "setup"
+            ],
+            "u0": 0,
+            "u1": 0
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "ratio_title",
+        "chapter": 2,
+        "start": 1713,
+        "heading": "全组合比例再平衡",
+        "lines": [
+          "各年示例独立"
+        ],
+        "formula": "QQQ / 现金 = 70 / 30",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 21,
+        "new_characters": 18,
+        "required_seconds": 3.96,
+        "reading_min_frames": 152,
+        "end": 1877,
+        "segments": [
+          {
+            "start": 1713,
+            "end": 1877,
+            "keys": [
+              "ratio_up_market"
+            ],
+            "u0": 0,
+            "u1": 0
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "ratio_up_market",
+        "chapter": 2,
+        "start": 1877,
+        "heading": "全组合比例再平衡",
+        "lines": [
+          "上涨后 QQQ 占比提高"
+        ],
+        "formula": "年末 T = 91 + 30 = 121",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 21,
+        "new_characters": 23,
+        "required_seconds": 5.06,
+        "reading_min_frames": 185,
+        "end": 2064,
+        "segments": [
+          {
+            "start": 1877,
+            "end": 2064,
+            "keys": [
+              "ratio_up_market"
+            ],
+            "u0": 0,
+            "u1": 1
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "ratio_up_target",
+        "chapter": 2,
+        "start": 2064,
+        "heading": "全组合比例再平衡",
+        "lines": [
+          "亮层超出目标"
+        ],
+        "formula": "121 × 70% = 84.7",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 21,
+        "new_characters": 18,
+        "required_seconds": 3.96,
+        "reading_min_frames": 152,
+        "end": 2231,
+        "segments": [
+          {
+            "start": 2064,
+            "end": 2213,
+            "keys": [
+              "ratio_up_grow"
+            ],
+            "u0": 0,
+            "u1": 0
+          },
+          {
+            "start": 2213,
+            "end": 2231,
+            "keys": [
+              "ratio_up_grow"
+            ],
+            "u0": 0,
+            "u1": 1
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "ratio_up_flow",
+        "chapter": 2,
+        "start": 2231,
+        "heading": "全组合比例再平衡",
+        "lines": [
+          "卖出 6.3 万 QQQ",
+          "转入现金"
+        ],
+        "formula": "",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 0,
+        "new_characters": 13,
+        "required_seconds": 2.86,
+        "reading_min_frames": 98,
+        "end": 2368,
+        "segments": [
+          {
+            "start": 2231,
+            "end": 2368,
+            "keys": [
+              "ratio_up"
+            ],
+            "u0": 0,
+            "u1": 1
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "ratio_up_end",
+        "chapter": 2,
+        "start": 2368,
+        "heading": "全组合比例再平衡",
+        "lines": [
+          "恢复目标比例"
+        ],
+        "formula": "QQQ 84.7  /  现金 36.3",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 21,
+        "new_characters": 20,
+        "required_seconds": 4.4,
+        "reading_min_frames": 165,
+        "end": 2535,
+        "segments": [
+          {
+            "start": 2368,
+            "end": 2428,
+            "keys": [
+              "ratio_up"
+            ],
+            "u0": 1,
+            "u1": 1
+          },
+          {
+            "start": 2428,
+            "end": 2446,
+            "keys": [
+              "ratio_up_release"
+            ],
+            "u0": 0,
+            "u1": 1
+          },
+          {
+            "start": 2446,
+            "end": 2535,
+            "keys": [
+              "ratio_up_release"
+            ],
+            "u0": 1,
+            "u1": 1
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "ratio_down_market",
+        "chapter": 2,
+        "start": 2535,
+        "heading": "全组合比例再平衡",
+        "lines": [
+          "换看下跌年"
+        ],
+        "formula": "年末 T = 56 + 30 = 86",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 21,
+        "new_characters": 17,
+        "required_seconds": 3.74,
+        "reading_min_frames": 146,
+        "end": 2683,
+        "segments": [
+          {
+            "start": 2535,
+            "end": 2683,
+            "keys": [
+              "ratio_down_market"
+            ],
+            "u0": 0,
+            "u1": 1
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "ratio_down_target",
+        "chapter": 2,
+        "start": 2683,
+        "heading": "全组合比例再平衡",
+        "lines": [
+          "虚线标出缺口"
+        ],
+        "formula": "86 × 70% = 60.2",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 21,
+        "new_characters": 17,
+        "required_seconds": 3.74,
+        "reading_min_frames": 146,
+        "end": 2838,
+        "segments": [
+          {
+            "start": 2683,
+            "end": 2820,
+            "keys": [
+              "ratio_down_grow"
+            ],
+            "u0": 0,
+            "u1": 0
+          },
+          {
+            "start": 2820,
+            "end": 2838,
+            "keys": [
+              "ratio_down_grow"
+            ],
+            "u0": 0,
+            "u1": 1
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "ratio_down_flow",
+        "chapter": 2,
+        "start": 2838,
+        "heading": "全组合比例再平衡",
+        "lines": [
+          "从现金拨出 4.2 万",
+          "买入 QQQ"
+        ],
+        "formula": "",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 0,
+        "new_characters": 14,
+        "required_seconds": 3.08,
+        "reading_min_frames": 105,
+        "end": 2960,
+        "segments": [
+          {
+            "start": 2838,
+            "end": 2960,
+            "keys": [
+              "ratio_down"
+            ],
+            "u0": 0,
+            "u1": 1
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "ratio_idea",
+        "chapter": 2,
+        "start": 2960,
+        "heading": "全组合比例再平衡",
+        "lines": [
+          "偏离多少，就调回多少"
+        ],
+        "formula": "",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 0,
+        "new_characters": 10,
+        "required_seconds": 2.2,
+        "reading_min_frames": 78,
+        "end": 3076,
+        "segments": [
+          {
+            "start": 2960,
+            "end": 3020,
+            "keys": [
+              "ratio_down"
+            ],
+            "u0": 1,
+            "u1": 1
+          },
+          {
+            "start": 3020,
+            "end": 3038,
+            "keys": [
+              "ratio_down_release"
+            ],
+            "u0": 0,
+            "u1": 1
+          },
+          {
+            "start": 3038,
+            "end": 3076,
+            "keys": [
+              "ratio_down_release"
+            ],
+            "u0": 1,
+            "u1": 1
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "smart_title",
+        "chapter": 3,
+        "start": 3076,
+        "heading": "聪明再平衡",
+        "lines": [
+          "QQQ 不动",
+          "只调 QLD 和现金"
+        ],
+        "formula": "",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 0,
+        "new_characters": 13,
+        "required_seconds": 2.86,
+        "reading_min_frames": 98,
+        "end": 3238,
+        "segments": [
+          {
+            "start": 3076,
+            "end": 3238,
+            "keys": [
+              "smart_up_market"
+            ],
+            "u0": 0,
+            "u1": 0
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "smart_up_market",
+        "chapter": 3,
+        "start": 3238,
+        "heading": "聪明再平衡",
+        "lines": [
+          "上涨年，先计算本年利润"
+        ],
+        "formula": "P = 55 − 40 = 15 万",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 21,
+        "new_characters": 22,
+        "required_seconds": 4.84,
+        "reading_min_frames": 179,
+        "end": 3431,
+        "segments": [
+          {
+            "start": 3238,
+            "end": 3431,
+            "keys": [
+              "smart_up_market"
+            ],
+            "u0": 0,
+            "u1": 1
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "smart_profit",
+        "chapter": 3,
+        "start": 3431,
+        "heading": "聪明再平衡",
+        "lines": [
+          "顶部亮层是本年利润"
+        ],
+        "formula": "",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 0,
+        "new_characters": 9,
+        "required_seconds": 2.0,
+        "reading_min_frames": 72,
+        "end": 3505,
+        "segments": [
+          {
+            "start": 3431,
+            "end": 3505,
+            "keys": [
+              "smart_up_grow"
+            ],
+            "u0": 0,
+            "u1": 0
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "smart_s",
+        "chapter": 3,
+        "start": 3505,
+        "heading": "聪明再平衡",
+        "lines": [
+          "只转出利润的三成"
+        ],
+        "formula": "S = 30% × 15 = 4.5 万",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 21,
+        "new_characters": 21,
+        "required_seconds": 4.62,
+        "reading_min_frames": 172,
+        "end": 3781,
+        "segments": [
+          {
+            "start": 3505,
+            "end": 3763,
+            "keys": [
+              "smart_up_grow"
+            ],
+            "u0": 0,
+            "u1": 0
+          },
+          {
+            "start": 3763,
+            "end": 3781,
+            "keys": [
+              "smart_up_grow"
+            ],
+            "u0": 0,
+            "u1": 1
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "smart_up_flow",
+        "chapter": 3,
+        "start": 3781,
+        "heading": "聪明再平衡",
+        "lines": [
+          "从 QLD 利润转入现金"
+        ],
+        "formula": "S = 4.5 万",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 21,
+        "new_characters": 16,
+        "required_seconds": 3.52,
+        "reading_min_frames": 139,
+        "end": 3949,
+        "segments": [
+          {
+            "start": 3781,
+            "end": 3949,
+            "keys": [
+              "smart_up"
+            ],
+            "u0": 0,
+            "u1": 1
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "smart_up_end",
+        "chapter": 3,
+        "start": 3949,
+        "heading": "聪明再平衡",
+        "lines": [
+          "其余利润留存"
+        ],
+        "formula": "QLD 50.5  /  现金 64.5",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 21,
+        "new_characters": 20,
+        "required_seconds": 4.4,
+        "reading_min_frames": 165,
+        "end": 4116,
+        "segments": [
+          {
+            "start": 3949,
+            "end": 4009,
+            "keys": [
+              "smart_up"
+            ],
+            "u0": 1,
+            "u1": 1
+          },
+          {
+            "start": 4009,
+            "end": 4027,
+            "keys": [
+              "smart_up_release"
+            ],
+            "u0": 0,
+            "u1": 1
+          },
+          {
+            "start": 4027,
+            "end": 4116,
+            "keys": [
+              "smart_up_release"
+            ],
+            "u0": 1,
+            "u1": 1
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "smart_down_market",
+        "chapter": 3,
+        "start": 4116,
+        "heading": "聪明再平衡",
+        "lines": [
+          "另看一个下跌年"
+        ],
+        "formula": "",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 0,
+        "new_characters": 7,
+        "required_seconds": 2.0,
+        "reading_min_frames": 72,
+        "end": 4244,
+        "segments": [
+          {
+            "start": 4116,
+            "end": 4244,
+            "keys": [
+              "smart_down_market"
+            ],
+            "u0": 0,
+            "u1": 1
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "smart_down_d",
+        "chapter": 3,
+        "start": 4244,
+        "heading": "聪明再平衡",
+        "lines": [
+          "改用固定补入额"
+        ],
+        "formula": "D = A₀ × 2% = 4 万",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 21,
+        "new_characters": 17,
+        "required_seconds": 3.74,
+        "reading_min_frames": 146,
+        "end": 4394,
+        "segments": [
+          {
+            "start": 4244,
+            "end": 4376,
+            "keys": [
+              "smart_down_grow"
+            ],
+            "u0": 0,
+            "u1": 0
+          },
+          {
+            "start": 4376,
+            "end": 4394,
+            "keys": [
+              "smart_down_grow"
+            ],
+            "u0": 0,
+            "u1": 1
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "smart_down_flow",
+        "chapter": 3,
+        "start": 4394,
+        "heading": "聪明再平衡",
+        "lines": [
+          "用现金补入 QLD"
+        ],
+        "formula": "D = 4 万",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 21,
+        "new_characters": 12,
+        "required_seconds": 2.64,
+        "reading_min_frames": 113,
+        "end": 4520,
+        "segments": [
+          {
+            "start": 4394,
+            "end": 4520,
+            "keys": [
+              "smart_down"
+            ],
+            "u0": 0,
+            "u1": 1
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "smart_idea",
+        "chapter": 3,
+        "start": 4520,
+        "heading": "聪明再平衡",
+        "lines": [
+          "涨转利润，跌补定额"
+        ],
+        "formula": "",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 0,
+        "new_characters": 9,
+        "required_seconds": 2.0,
+        "reading_min_frames": 72,
+        "end": 4612,
+        "segments": [
+          {
+            "start": 4520,
+            "end": 4580,
+            "keys": [
+              "smart_down"
+            ],
+            "u0": 1,
+            "u1": 1
+          },
+          {
+            "start": 4580,
+            "end": 4598,
+            "keys": [
+              "smart_down_release"
+            ],
+            "u0": 0,
+            "u1": 1
+          },
+          {
+            "start": 4598,
+            "end": 4612,
+            "keys": [
+              "smart_down_release"
+            ],
+            "u0": 1,
+            "u1": 1
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "defense_title",
+        "chapter": 4,
+        "start": 4612,
+        "heading": "弹性 1.0 / 防守型",
+        "lines": [
+          "下跌年，先检查现金储备"
+        ],
+        "formula": "",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 0,
+        "new_characters": 11,
+        "required_seconds": 2.42,
+        "reading_min_frames": 85,
+        "end": 4724,
+        "segments": [
+          {
+            "start": 4612,
+            "end": 4724,
+            "keys": [
+              "defense_high_grow",
+              "defense_low_grow"
+            ],
+            "u0": 0,
+            "u1": 0
+          }
+        ],
+        "layout": "split"
+      },
+      {
+        "id": "recall_up",
+        "chapter": 4,
+        "start": 4724,
+        "heading": "上涨年回顾",
+        "lines": [
+          "上涨年同方法 2"
+        ],
+        "formula": "",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 0,
+        "new_characters": 7,
+        "required_seconds": 2.0,
+        "reading_min_frames": 72,
+        "end": 4814,
+        "segments": [
+          {
+            "start": 4724,
+            "end": 4814,
+            "keys": [
+              "smart_up"
+            ],
+            "u0": 0,
+            "u1": 1
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "defense_test",
+        "chapter": 4,
+        "start": 4814,
+        "heading": "弹性 1.0 / 防守型",
+        "lines": [
+          "补入后，现金还够吗？"
+        ],
+        "formula": "C − D ≥ H ?",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 21,
+        "new_characters": 16,
+        "required_seconds": 3.52,
+        "reading_min_frames": 139,
+        "end": 5011,
+        "segments": [
+          {
+            "start": 4814,
+            "end": 5011,
+            "keys": [
+              "defense_high_grow",
+              "defense_low_grow"
+            ],
+            "u0": 0,
+            "u1": 0
+          }
+        ],
+        "layout": "split"
+      },
+      {
+        "id": "defense_inputs",
+        "chapter": 4,
+        "start": 5011,
+        "heading": "弹性 1.0 / 防守型",
+        "lines": [
+          "C 是调仓前的现金余额"
+        ],
+        "formula": "D = 4 万   H = 75 万",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 21,
+        "new_characters": 19,
+        "required_seconds": 4.18,
+        "reading_min_frames": 159,
+        "end": 5172,
+        "segments": [
+          {
+            "start": 5011,
+            "end": 5172,
+            "keys": [
+              "defense_high_grow",
+              "defense_low_grow"
+            ],
+            "u0": 0,
+            "u1": 0
+          }
+        ],
+        "layout": "split"
+      },
+      {
+        "id": "defense_decide",
+        "chapter": 4,
+        "start": 5172,
+        "heading": "弹性 1.0 / 防守型",
+        "lines": [
+          "补入后比较"
+        ],
+        "formula": "",
+        "verdicts": [
+          {
+            "text": "90 − 4 = 86 ≥ 75",
+            "result": true
+          },
+          {
+            "text": "60 − 4 = 56 < 75",
+            "result": false
+          }
+        ],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 21,
+        "new_characters": 27,
+        "required_seconds": 5.94,
+        "reading_min_frames": 212,
+        "end": 5390,
+        "segments": [
+          {
+            "start": 5172,
+            "end": 5372,
+            "keys": [
+              "defense_high_grow",
+              "defense_low_grow"
+            ],
+            "u0": 0,
+            "u1": 0
+          },
+          {
+            "start": 5372,
+            "end": 5390,
+            "keys": [
+              "defense_high_grow",
+              "defense_low_grow"
+            ],
+            "u0": 0,
+            "u1": 1
+          }
+        ],
+        "layout": "split"
+      },
+      {
+        "id": "defense_flow",
+        "chapter": 4,
+        "start": 5390,
+        "heading": "弹性 1.0 / 防守型",
+        "lines": [
+          "现金足够就用现金",
+          "不足则由 QQQ 出资"
+        ],
+        "formula": "",
+        "verdicts": [
+          {
+            "text": "90 − 4 = 86 ≥ 75",
+            "result": true
+          },
+          {
+            "text": "60 − 4 = 56 < 75",
+            "result": false
+          }
+        ],
+        "retained_verdicts": true,
+        "reveal_delay_frames": 0,
+        "new_characters": 17,
+        "required_seconds": 3.74,
+        "reading_min_frames": 125,
+        "end": 5580,
+        "segments": [
+          {
+            "start": 5390,
+            "end": 5580,
+            "keys": [
+              "defense_high",
+              "defense_low"
+            ],
+            "u0": 0,
+            "u1": 1
+          }
+        ],
+        "layout": "split"
+      },
+      {
+        "id": "defense_result",
+        "chapter": 4,
+        "start": 5580,
+        "heading": "弹性 1.0 / 防守型",
+        "lines": [
+          "两种情形都补入 QLD"
+        ],
+        "formula": "D = 4 万",
+        "verdicts": [
+          {
+            "text": "90 − 4 = 86 ≥ 75",
+            "result": true
+          },
+          {
+            "text": "60 − 4 = 56 < 75",
+            "result": false
+          }
+        ],
+        "retained_verdicts": true,
+        "reveal_delay_frames": 21,
+        "new_characters": 14,
+        "required_seconds": 3.08,
+        "reading_min_frames": 126,
+        "end": 5752,
+        "segments": [
+          {
+            "start": 5580,
+            "end": 5640,
+            "keys": [
+              "defense_high",
+              "defense_low"
+            ],
+            "u0": 1,
+            "u1": 1
+          },
+          {
+            "start": 5640,
+            "end": 5658,
+            "keys": [
+              "defense_high_release",
+              "defense_low_release"
+            ],
+            "u0": 0,
+            "u1": 1
+          },
+          {
+            "start": 5658,
+            "end": 5752,
+            "keys": [
+              "defense_high_release",
+              "defense_low_release"
+            ],
+            "u0": 1,
+            "u1": 1
+          }
+        ],
+        "layout": "split"
+      },
+      {
+        "id": "defense_idea",
+        "chapter": 4,
+        "start": 5752,
+        "heading": "弹性 1.0 / 防守型",
+        "lines": [
+          "现金不足时，守住现金储备"
+        ],
+        "formula": "",
+        "verdicts": [
+          {
+            "text": "90 − 4 = 86 ≥ 75",
+            "result": true
+          },
+          {
+            "text": "60 − 4 = 56 < 75",
+            "result": false
+          }
+        ],
+        "retained_verdicts": true,
+        "reveal_delay_frames": 0,
+        "new_characters": 12,
+        "required_seconds": 2.64,
+        "reading_min_frames": 92,
+        "end": 5902,
+        "segments": [
+          {
+            "start": 5752,
+            "end": 5902,
+            "keys": [
+              "defense_high_release",
+              "defense_low_release"
+            ],
+            "u0": 1,
+            "u1": 1
+          }
+        ],
+        "layout": "split"
+      },
+      {
+        "id": "defense_risk",
+        "chapter": 4,
+        "start": 5902,
+        "heading": "弹性 1.0 / 防守型",
+        "lines": [
+          "QQQ 转 QLD，",
+          "这部分的股票敞口增加"
+        ],
+        "formula": "",
+        "verdicts": [
+          {
+            "text": "90 − 4 = 86 ≥ 75",
+            "result": true
+          },
+          {
+            "text": "60 − 4 = 56 < 75",
+            "result": false
+          }
+        ],
+        "retained_verdicts": true,
+        "reveal_delay_frames": 0,
+        "new_characters": 18,
+        "required_seconds": 3.96,
+        "reading_min_frames": 131,
+        "end": 6046,
+        "segments": [
+          {
+            "start": 5902,
+            "end": 6046,
+            "keys": [
+              "defense_high_release",
+              "defense_low_release"
+            ],
+            "u0": 1,
+            "u1": 1
+          }
+        ],
+        "layout": "split"
+      },
+      {
+        "id": "active_title",
+        "chapter": 5,
+        "start": 6046,
+        "heading": "弹性 2.0 / 积极型",
+        "lines": [
+          "上涨年，先检查现金余额"
+        ],
+        "formula": "",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 0,
+        "new_characters": 11,
+        "required_seconds": 2.42,
+        "reading_min_frames": 85,
+        "end": 6158,
+        "segments": [
+          {
+            "start": 6046,
+            "end": 6158,
+            "keys": [
+              "active_high_grow",
+              "active_low_grow"
+            ],
+            "u0": 0,
+            "u1": 0
+          }
+        ],
+        "layout": "split"
+      },
+      {
+        "id": "recall_down",
+        "chapter": 5,
+        "start": 6158,
+        "heading": "下跌年回顾",
+        "lines": [
+          "下跌年同方法 3"
+        ],
+        "formula": "",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 0,
+        "new_characters": 7,
+        "required_seconds": 2.0,
+        "reading_min_frames": 72,
+        "end": 6248,
+        "segments": [
+          {
+            "start": 6158,
+            "end": 6248,
+            "keys": [
+              "defense_high",
+              "defense_low"
+            ],
+            "u0": 0,
+            "u1": 1
+          }
+        ],
+        "layout": "split"
+      },
+      {
+        "id": "active_test",
+        "chapter": 5,
+        "start": 6248,
+        "heading": "弹性 2.0 / 积极型",
+        "lines": [
+          "现金已经达到参考线吗？"
+        ],
+        "formula": "C ≥ H ?",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 21,
+        "new_characters": 15,
+        "required_seconds": 3.3,
+        "reading_min_frames": 132,
+        "end": 6391,
+        "segments": [
+          {
+            "start": 6248,
+            "end": 6391,
+            "keys": [
+              "active_high_grow",
+              "active_low_grow"
+            ],
+            "u0": 0,
+            "u1": 0
+          }
+        ],
+        "layout": "split"
+      },
+      {
+        "id": "active_decide",
+        "chapter": 5,
+        "start": 6391,
+        "heading": "弹性 2.0 / 积极型",
+        "lines": [
+          "比较当前现金"
+        ],
+        "formula": "H = 75 万",
+        "verdicts": [
+          {
+            "text": "90 ≥ 75",
+            "result": true
+          },
+          {
+            "text": "60 < 75",
+            "result": false
+          }
+        ],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 21,
+        "new_characters": 23,
+        "required_seconds": 5.06,
+        "reading_min_frames": 185,
+        "end": 6597,
+        "segments": [
+          {
+            "start": 6391,
+            "end": 6579,
+            "keys": [
+              "active_high_grow",
+              "active_low_grow"
+            ],
+            "u0": 0,
+            "u1": 0
+          },
+          {
+            "start": 6579,
+            "end": 6597,
+            "keys": [
+              "active_high_grow",
+              "active_low_grow"
+            ],
+            "u0": 0,
+            "u1": 1
+          }
+        ],
+        "layout": "split"
+      },
+      {
+        "id": "active_flow",
+        "chapter": 5,
+        "start": 6597,
+        "heading": "弹性 2.0 / 积极型",
+        "lines": [
+          "已达标，利润转 QQQ",
+          "未达标，利润转现金"
+        ],
+        "formula": "S = 4.5 万",
+        "verdicts": [
+          {
+            "text": "90 ≥ 75",
+            "result": true
+          },
+          {
+            "text": "60 < 75",
+            "result": false
+          }
+        ],
+        "retained_verdicts": true,
+        "reveal_delay_frames": 21,
+        "new_characters": 25,
+        "required_seconds": 5.5,
+        "reading_min_frames": 198,
+        "end": 6797,
+        "segments": [
+          {
+            "start": 6597,
+            "end": 6797,
+            "keys": [
+              "active_high",
+              "active_low"
+            ],
+            "u0": 0,
+            "u1": 1
+          }
+        ],
+        "layout": "split"
+      },
+      {
+        "id": "active_result",
+        "chapter": 5,
+        "start": 6797,
+        "heading": "弹性 2.0 / 积极型",
+        "lines": [
+          "相同转出额，不同去向"
+        ],
+        "formula": "",
+        "verdicts": [
+          {
+            "text": "90 ≥ 75",
+            "result": true
+          },
+          {
+            "text": "60 < 75",
+            "result": false
+          }
+        ],
+        "retained_verdicts": true,
+        "reveal_delay_frames": 0,
+        "new_characters": 10,
+        "required_seconds": 2.2,
+        "reading_min_frames": 78,
+        "end": 6893,
+        "segments": [
+          {
+            "start": 6797,
+            "end": 6857,
+            "keys": [
+              "active_high",
+              "active_low"
+            ],
+            "u0": 1,
+            "u1": 1
+          },
+          {
+            "start": 6857,
+            "end": 6875,
+            "keys": [
+              "active_high_release",
+              "active_low_release"
+            ],
+            "u0": 0,
+            "u1": 1
+          },
+          {
+            "start": 6875,
+            "end": 6893,
+            "keys": [
+              "active_high_release",
+              "active_low_release"
+            ],
+            "u0": 1,
+            "u1": 1
+          }
+        ],
+        "layout": "split"
+      },
+      {
+        "id": "active_risk",
+        "chapter": 5,
+        "start": 6893,
+        "heading": "弹性 2.0 / 积极型",
+        "lines": [
+          "积极型不保证收益更高"
+        ],
+        "formula": "",
+        "verdicts": [
+          {
+            "text": "90 ≥ 75",
+            "result": true
+          },
+          {
+            "text": "60 < 75",
+            "result": false
+          }
+        ],
+        "retained_verdicts": true,
+        "reveal_delay_frames": 0,
+        "new_characters": 10,
+        "required_seconds": 2.2,
+        "reading_min_frames": 78,
+        "end": 6995,
+        "segments": [
+          {
+            "start": 6893,
+            "end": 6995,
+            "keys": [
+              "active_high_release",
+              "active_low_release"
+            ],
+            "u0": 1,
+            "u1": 1
+          }
+        ],
+        "layout": "split"
+      },
+      {
+        "id": "cash77",
+        "chapter": 5,
+        "start": 6995,
+        "heading": "同样是 77 万现金",
+        "lines": [],
+        "formula": "",
+        "verdicts": [
+          {
+            "label": "上涨年",
+            "text": "77 ≥ 75",
+            "result": true
+          },
+          {
+            "label": "下跌年",
+            "text": "77 − 4 = 73 < 75",
+            "result": false
+          }
+        ],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 0,
+        "new_characters": 23,
+        "required_seconds": 5.06,
+        "reading_min_frames": 164,
+        "end": 7251,
+        "segments": [
+          {
+            "start": 6995,
+            "end": 7251,
+            "keys": [
+              "cash77"
+            ],
+            "u0": 0,
+            "u1": 0
+          }
+        ],
+        "layout": "single"
+      },
+      {
+        "id": "summary",
+        "chapter": 6,
+        "start": 7251,
+        "heading": "四种方法，四选一",
+        "lines": [],
+        "formula": "",
+        "verdicts": [],
+        "retained_verdicts": false,
+        "reveal_delay_frames": 0,
+        "cash_reference_label": "90\nH 75",
+        "new_characters": 42,
+        "required_seconds": 9.24,
+        "reading_min_frames": 320,
+        "end": 7720,
+        "segments": [
+          {
+            "start": 7251,
+            "end": 7720,
+            "keys": [
+              "summary1",
+              "summary2",
+              "summary3",
+              "summary4"
+            ],
+            "u0": 0,
+            "u1": 1
+          }
+        ],
+        "layout": "grid"
+      }
+    ],
+    "events": [
+      {
+        "kind": "章节入点",
+        "frame": 2,
+        "cue": "drop",
+        "beat_index": 1,
+        "beat_time": 0.08,
+        "offset_frames": -0.4,
+        "original_frame": 0
+      },
+      {
+        "kind": "转场",
+        "frame": 2,
+        "cue": "drop",
+        "beat_index": 1,
+        "beat_time": 0.08,
+        "offset_frames": -0.4,
+        "original_frame": 0
+      },
+      {
+        "kind": "片头标题入点",
+        "frame": 95,
+        "cue": "opening_title",
+        "beat_index": 5,
+        "beat_time": 3.16,
+        "offset_frames": 0.2,
+        "original_frame": 87
+      },
+      {
+        "kind": "章节入点",
+        "frame": 393,
+        "cue": "asset_qqq",
+        "beat_index": 18,
+        "beat_time": 13.07,
+        "offset_frames": 0.9,
+        "original_frame": 364,
+        "section_reference": 13.07
+      },
+      {
+        "kind": "转场",
+        "frame": 392,
+        "cue": "asset_qqq",
+        "beat_index": 18,
+        "beat_time": 13.07,
+        "offset_frames": -0.1,
+        "original_frame": 364,
+        "section_reference": 13.07
+      },
+      {
+        "kind": "章节入点",
+        "frame": 1714,
+        "cue": "ratio_title",
+        "beat_index": 74,
+        "beat_time": 57.11,
+        "offset_frames": 0.7,
+        "original_frame": 1723
+      },
+      {
+        "kind": "转场",
+        "frame": 1713,
+        "cue": "ratio_title",
+        "beat_index": 74,
+        "beat_time": 57.11,
+        "offset_frames": -0.3,
+        "original_frame": 1723
+      },
+      {
+        "kind": "管内流动",
+        "frame": 2231,
+        "cue": "ratio_up_flow",
+        "beat_index": 96,
+        "beat_time": 74.37,
+        "offset_frames": -0.1,
+        "original_frame": 2218
+      },
+      {
+        "kind": "管内流动",
+        "frame": 2838,
+        "cue": "ratio_down_flow",
+        "beat_index": 122,
+        "beat_time": 94.59,
+        "offset_frames": 0.3,
+        "original_frame": 2831
+      },
+      {
+        "kind": "章节入点",
+        "frame": 3077,
+        "cue": "smart_title",
+        "beat_index": 132,
+        "beat_time": 102.55,
+        "offset_frames": 0.5,
+        "original_frame": 3067
+      },
+      {
+        "kind": "转场",
+        "frame": 3076,
+        "cue": "smart_title",
+        "beat_index": 132,
+        "beat_time": 102.55,
+        "offset_frames": -0.5,
+        "original_frame": 3067
+      },
+      {
+        "kind": "管内流动",
+        "frame": 3781,
+        "cue": "smart_up_flow",
+        "beat_index": 162,
+        "beat_time": 126.02,
+        "offset_frames": 0.4,
+        "original_frame": 3777
+      },
+      {
+        "kind": "管内流动",
+        "frame": 4394,
+        "cue": "smart_down_flow",
+        "beat_index": 188,
+        "beat_time": 146.46,
+        "offset_frames": 0.2,
+        "original_frame": 4392
+      },
+      {
+        "kind": "章节入点",
+        "frame": 4613,
+        "cue": "defense_title",
+        "beat_index": 197,
+        "beat_time": 153.72,
+        "offset_frames": 1.4,
+        "original_frame": 4606
+      },
+      {
+        "kind": "转场",
+        "frame": 4612,
+        "cue": "defense_title",
+        "beat_index": 197,
+        "beat_time": 153.72,
+        "offset_frames": 0.4,
+        "original_frame": 4606
+      },
+      {
+        "kind": "回顾卡入点",
+        "frame": 4725,
+        "cue": "recall_up",
+        "beat_index": 202,
+        "beat_time": 157.49,
+        "offset_frames": 0.3,
+        "original_frame": 4735
+      },
+      {
+        "kind": "判断揭晓",
+        "frame": 5194,
+        "cue": "defense_decide",
+        "beat_index": 222,
+        "beat_time": 173.12,
+        "offset_frames": 0.4,
+        "original_frame": 5195
+      },
+      {
+        "kind": "管内流动",
+        "frame": 5390,
+        "cue": "defense_flow",
+        "beat_index": 230,
+        "beat_time": 179.68,
+        "offset_frames": -0.4,
+        "original_frame": 5388
+      },
+      {
+        "kind": "章节入点",
+        "frame": 6047,
+        "cue": "active_title",
+        "beat_index": 258,
+        "beat_time": 201.52,
+        "offset_frames": 1.4,
+        "original_frame": 6035
+      },
+      {
+        "kind": "转场",
+        "frame": 6046,
+        "cue": "active_title",
+        "beat_index": 258,
+        "beat_time": 201.52,
+        "offset_frames": 0.4,
+        "original_frame": 6035
+      },
+      {
+        "kind": "回顾卡入点",
+        "frame": 6159,
+        "cue": "recall_down",
+        "beat_index": 263,
+        "beat_time": 205.31,
+        "offset_frames": -0.3,
+        "original_frame": 6164
+      },
+      {
+        "kind": "判断揭晓",
+        "frame": 6413,
+        "cue": "active_decide",
+        "beat_index": 274,
+        "beat_time": 213.77,
+        "offset_frames": -0.1,
+        "original_frame": 6420
+      },
+      {
+        "kind": "管内流动",
+        "frame": 6597,
+        "cue": "active_flow",
+        "beat_index": 282,
+        "beat_time": 219.91,
+        "offset_frames": -0.3,
+        "original_frame": 6586
+      },
+      {
+        "kind": "判断揭晓",
+        "frame": 6996,
+        "cue": "cash77",
+        "beat_index": 299,
+        "beat_time": 233.19,
+        "offset_frames": 0.3,
+        "original_frame": 7000
+      },
+      {
+        "kind": "章节入点",
+        "frame": 7252,
+        "cue": "summary",
+        "beat_index": 310,
+        "beat_time": 241.71,
+        "offset_frames": 0.7,
+        "original_frame": 7257
+      },
+      {
+        "kind": "转场",
+        "frame": 7251,
+        "cue": "summary",
+        "beat_index": 310,
+        "beat_time": 241.71,
+        "offset_frames": -0.3,
+        "original_frame": 7257
+      }
+    ]
+  }
+}

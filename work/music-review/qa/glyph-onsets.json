@@ -1,0 +1,350 @@
+[
+  {
+    "cue": "opening_title",
+    "kind": "片头标题入点",
+    "entry": 94,
+    "encoded_measured": 95,
+    "editorial": 95,
+    "measures": [
+      {
+        "frame": 95,
+        "over5": 0.564,
+        "over10": 0.095
+      },
+      {
+        "frame": 96,
+        "over5": 0.896,
+        "over10": 0.685
+      },
+      {
+        "frame": 97,
+        "over5": 0.969,
+        "over10": 0.882
+      },
+      {
+        "frame": 98,
+        "over5": 0.994,
+        "over10": 0.97
+      }
+    ]
+  },
+  {
+    "cue": "asset_qqq",
+    "kind": "章节入点",
+    "entry": 392,
+    "encoded_measured": 393,
+    "editorial": 393,
+    "measures": [
+      {
+        "frame": 393,
+        "over5": 0.673,
+        "over10": 0.089
+      },
+      {
+        "frame": 394,
+        "over5": 0.985,
+        "over10": 0.935
+      },
+      {
+        "frame": 395,
+        "over5": 0.997,
+        "over10": 0.985
+      },
+      {
+        "frame": 396,
+        "over5": 0.998,
+        "over10": 0.995
+      }
+    ]
+  },
+  {
+    "cue": "ratio_title",
+    "kind": "章节入点",
+    "entry": 1713,
+    "encoded_measured": 1714,
+    "editorial": 1714,
+    "measures": [
+      {
+        "frame": 1714,
+        "over5": 0.713,
+        "over10": 0.088
+      },
+      {
+        "frame": 1715,
+        "over5": 0.987,
+        "over10": 0.895
+      },
+      {
+        "frame": 1716,
+        "over5": 1.0,
+        "over10": 0.994
+      },
+      {
+        "frame": 1717,
+        "over5": 1.0,
+        "over10": 1.0
+      }
+    ]
+  },
+  {
+    "cue": "smart_title",
+    "kind": "章节入点",
+    "entry": 3076,
+    "encoded_measured": 3077,
+    "editorial": 3077,
+    "measures": [
+      {
+        "frame": 3077,
+        "over5": 0.818,
+        "over10": 0.135
+      },
+      {
+        "frame": 3078,
+        "over5": 0.992,
+        "over10": 0.918
+      },
+      {
+        "frame": 3079,
+        "over5": 1.0,
+        "over10": 0.997
+      },
+      {
+        "frame": 3080,
+        "over5": 1.0,
+        "over10": 1.0
+      }
+    ]
+  },
+  {
+    "cue": "defense_title",
+    "kind": "章节入点",
+    "entry": 4612,
+    "encoded_measured": 4613,
+    "editorial": 4613,
+    "measures": [
+      {
+        "frame": 4613,
+        "over5": 0.651,
+        "over10": 0.125
+      },
+      {
+        "frame": 4614,
+        "over5": 0.982,
+        "over10": 0.866
+      },
+      {
+        "frame": 4615,
+        "over5": 0.999,
+        "over10": 0.98
+      },
+      {
+        "frame": 4616,
+        "over5": 1.0,
+        "over10": 0.999
+      }
+    ]
+  },
+  {
+    "cue": "recall_up",
+    "kind": "回顾卡入点",
+    "entry": 4724,
+    "encoded_measured": 4725,
+    "editorial": 4725,
+    "measures": [
+      {
+        "frame": 4725,
+        "over5": 0.691,
+        "over10": 0.055
+      },
+      {
+        "frame": 4726,
+        "over5": 0.988,
+        "over10": 0.879
+      },
+      {
+        "frame": 4727,
+        "over5": 1.0,
+        "over10": 0.992
+      },
+      {
+        "frame": 4728,
+        "over5": 1.0,
+        "over10": 1.0
+      }
+    ]
+  },
+  {
+    "cue": "defense_decide",
+    "kind": "判断揭晓",
+    "entry": 5193,
+    "encoded_measured": 5195,
+    "editorial": 5194,
+    "measures": [
+      {
+        "frame": 5194,
+        "over5": 0.0,
+        "over10": 0.0
+      },
+      {
+        "frame": 5195,
+        "over5": 0.368,
+        "over10": 0.0
+      },
+      {
+        "frame": 5196,
+        "over5": 0.816,
+        "over10": 0.263
+      },
+      {
+        "frame": 5197,
+        "over5": 0.974,
+        "over10": 0.763
+      }
+    ]
+  },
+  {
+    "cue": "active_title",
+    "kind": "章节入点",
+    "entry": 6046,
+    "encoded_measured": 6047,
+    "editorial": 6047,
+    "measures": [
+      {
+        "frame": 6047,
+        "over5": 0.649,
+        "over10": 0.162
+      },
+      {
+        "frame": 6048,
+        "over5": 0.98,
+        "over10": 0.87
+      },
+      {
+        "frame": 6049,
+        "over5": 1.0,
+        "over10": 0.985
+      },
+      {
+        "frame": 6050,
+        "over5": 1.0,
+        "over10": 1.0
+      }
+    ]
+  },
+  {
+    "cue": "recall_down",
+    "kind": "回顾卡入点",
+    "entry": 6158,
+    "encoded_measured": 6159,
+    "editorial": 6159,
+    "measures": [
+      {
+        "frame": 6159,
+        "over5": 0.133,
+        "over10": 0.0
+      },
+      {
+        "frame": 6160,
+        "over5": 0.784,
+        "over10": 0.307
+      },
+      {
+        "frame": 6161,
+        "over5": 0.967,
+        "over10": 0.769
+      },
+      {
+        "frame": 6162,
+        "over5": 0.992,
+        "over10": 0.955
+      }
+    ]
+  },
+  {
+    "cue": "active_decide",
+    "kind": "判断揭晓",
+    "entry": 6412,
+    "encoded_measured": 6414,
+    "editorial": 6413,
+    "measures": [
+      {
+        "frame": 6413,
+        "over5": 0.0,
+        "over10": 0.0
+      },
+      {
+        "frame": 6414,
+        "over5": 0.395,
+        "over10": 0.0
+      },
+      {
+        "frame": 6415,
+        "over5": 0.868,
+        "over10": 0.368
+      },
+      {
+        "frame": 6416,
+        "over5": 0.947,
+        "over10": 0.789
+      }
+    ]
+  },
+  {
+    "cue": "cash77",
+    "kind": "判断揭晓",
+    "entry": 6995,
+    "encoded_measured": 6996,
+    "editorial": 6996,
+    "measures": [
+      {
+        "frame": 6996,
+        "over5": 0.229,
+        "over10": 0.0
+      },
+      {
+        "frame": 6997,
+        "over5": 0.646,
+        "over10": 0.167
+      },
+      {
+        "frame": 6998,
+        "over5": 0.896,
+        "over10": 0.521
+      },
+      {
+        "frame": 6999,
+        "over5": 0.938,
+        "over10": 0.833
+      }
+    ]
+  },
+  {
+    "cue": "summary",
+    "kind": "章节入点",
+    "entry": 7251,
+    "encoded_measured": 7252,
+    "editorial": 7252,
+    "measures": [
+      {
+        "frame": 7252,
+        "over5": 0.65,
+        "over10": 0.105
+      },
+      {
+        "frame": 7253,
+        "over5": 0.99,
+        "over10": 0.889
+      },
+      {
+        "frame": 7254,
+        "over5": 1.0,
+        "over10": 0.99
+      },
+      {
+        "frame": 7255,
+        "over5": 1.0,
+        "over10": 1.0
+      }
+    ]
+  }
+]
