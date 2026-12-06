@@ -1,4 +1,4 @@
-"""Blender 5.3, Cycles/OptiX. Render V2 plates from the generated timeline.
+"""Blender 5.3, Cycles. Render V2 plates from the generated timeline.
 
 blender -b --python-exit-code 1 -P scene/style_v2.py -- 01 02 03 04a 04b 05a 05b 05c 05d
 Use --proof to render draft-sized images. 02-down is the companion target-line check.
@@ -18,6 +18,7 @@ from mathutils import Vector
 SCENE_DIR = Path(__file__).resolve().parent
 ROOT = SCENE_DIR.parent
 sys.path.insert(0, str(SCENE_DIR))
+from cycles_device import configure_cycles
 from material_v2 import BOTTOM, DATUM, RAD, RIM, SCALE, build_tank, setup_lights, wall_optics
 
 OUT = ROOT / "work/v2/plates"
@@ -320,20 +321,10 @@ def render(name,panel,proof):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc=bpy.context.scene
     frame=name[:2]
-    sc.render.engine="CYCLES"
-    pref=bpy.context.preferences.addons["cycles"].preferences
-    pref.compute_device_type="OPTIX"
-    pref.refresh_devices()
-    for device in pref.devices:
-        device.use=device.type=="OPTIX"
-    if not any(d.use and d.type=="OPTIX" for d in pref.devices):
-        raise RuntimeError("OptiX is unavailable")
-    sc.cycles.device="GPU"
+    configure_cycles(sc)
     sc.cycles.samples=32 if proof else 384
     sc.cycles.adaptive_min_samples=24 if proof else 96
     sc.cycles.adaptive_threshold=.008
-    sc.cycles.use_denoising=True
-    sc.cycles.denoiser="OPTIX"
     sc.cycles.max_bounces=20
     sc.cycles.transmission_bounces=14
     sc.cycles.transparent_max_bounces=20

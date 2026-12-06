@@ -1,7 +1,7 @@
 """Render the photographed elements of the five approved-stage style frames.
 
 blender -b --python-exit-code 1 --python scene/style_frames.py
-Optional panel selector, e.g. -- 03 04b. Blender 5.3, Cycles/OptiX.
+Optional panel selector, e.g. -- 03 04b. Blender 5.3, Cycles.
 No lettering is baked into the 3D plates.
 """
 import json
@@ -15,6 +15,9 @@ from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scene"))
+from cycles_device import configure_cycles
+
 OUTPUT = ROOT / "work" / "plates"
 DATA = json.loads((ROOT / "timeline.json").read_text(encoding="utf-8-sig"))
 if DATA != runpy.run_path(str(ROOT / "numbers.py"))["timeline"]():
@@ -359,21 +362,11 @@ def setup_camera(name, scene, w, h):
 def render(name, panel, samples, percent):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
-    scene.render.engine = "CYCLES"
-    pref = bpy.context.preferences.addons["cycles"].preferences
-    pref.compute_device_type = "OPTIX"
-    pref.get_devices()
-    for device in pref.devices:
-        device.use = device.type == "OPTIX"
-    if not any(d.type == "OPTIX" and d.use for d in pref.devices):
-        raise RuntimeError("OptiX device unavailable")
-    scene.cycles.device = "GPU"
+    configure_cycles(scene)
     scene.cycles.samples = samples
     scene.cycles.use_adaptive_sampling = True
     scene.cycles.adaptive_threshold = .014
     scene.cycles.adaptive_min_samples = min(40, samples)
-    scene.cycles.use_denoising = True
-    scene.cycles.denoiser = "OPTIX"
     scene.cycles.max_bounces = 20
     scene.cycles.transmission_bounces = 16
     scene.cycles.glossy_bounces = 8

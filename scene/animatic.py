@@ -17,6 +17,7 @@ from mathutils import Vector
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
+from cycles_device import configure_cycles
 import phase3_rig as rig
 import phase3_material as optics
 
@@ -202,16 +203,8 @@ def render_sample(tl, key, u, filepath, level_height=None):
         w,h=540,375
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc=bpy.context.scene
-    sc.render.engine="CYCLES"
-    pref=bpy.context.preferences.addons["cycles"].preferences
-    pref.compute_device_type="OPTIX"
-    pref.refresh_devices()
-    for d in pref.devices:
-        d.use=d.type=="OPTIX"
-    sc.cycles.device="GPU"
+    configure_cycles(sc)
     sc.cycles.samples=16
-    sc.cycles.use_denoising=True
-    sc.cycles.denoiser="OPTIX"
     sc.cycles.use_adaptive_sampling=False
     sc.cycles.max_bounces=12
     sc.cycles.transparent_max_bounces=16
