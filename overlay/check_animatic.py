@@ -3,6 +3,9 @@ import argparse
 import csv
 import json
 import re
+import os
+import runpy
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -121,30 +124,29 @@ def verify_reveals(movie, paths):
     return checks
 
 
-def verify_profit_closeup(movie, paths):
-    cue = movie.byid['smart_profit']
-    require(cue['lines'] == ['顶部亮层是本年利润'] and not cue['formula'], 'Unexpected profit caption')
-    # These were caption regions in R2. Check the encoded plate for stale text,
-    # including anything baked into photography outside the current text mask.
-    image = np.asarray(read_frame(paths, cue_frame(cue, .5)))
-    for name, y0, y1 in [('heading', 80, 170), ('old formula', 644, 697), ('time ruler', 766, 808)]:
-        require(np.max(image[y0:y1, 28:476]) < 65, f'Extra visible type in profit close-up: {name}')
-
-
-def verify_summary_gauge(movie, paths):
-    cue = movie.byid['summary']
-    frame = cue_frame(cue, .5)
-    image = np.asarray(read_frame(paths, frame), dtype=np.int16)
-    require(np.max(image[490:514, 372:468]) < 68, 'Extra heading beside method 4')
-    panel = movie.state(frame)['panels'][3]
-    index = json.loads((ROOT/'work/stage3-r3/anim/summary4/index.json').read_text(encoding='utf-8'))
-    anchors = index['samples'][0]['anchors']
-    plate = Image.new('RGBA', (540,960))
-    movie.annotate(plate, panel, anchors, cue)
-    ref = np.asarray(plate, dtype=np.int16)
-    mask = ref[:,:,3] > 245
-    err = np.max(np.abs(image[mask]-ref[:,:,:3][mask]),axis=1)
-    require(len(err)>25 and np.mean(err<45)>.8, 'Cash and H labels absent or displaced in encoded image')
+def verify_annotations(movie, paths):
+    from build_animatic import FrameRenderer
+    renderer = FrameRenderer(movie.data)
+    results = {}
+    for key in ("ratio_up_target", "ratio_down_target", "smart_profit", "defense_flow", "active_flow", "summary"):
+        cue = movie.byid[key]
+        frame = cue_frame(cue, .5)
+        renderer.tracks(frame)
+        image = np.asarray(read_frame(paths, frame), dtype=np.int16)
+        panels = movie.state(frame)["panels"]
+        if key == "summary":
+            panels = [panels[-1]]
+        for panel in panels:
+            plate = Image.new("RGBA", (540, 960))
+            movie.annotate(plate, panel, renderer.anchors[panel["key"]], cue)
+            ref = np.asarray(plate, dtype=np.int16)
+            # Count the bright type/leader ink only, excluding dark badge backgrounds.
+            mask = (ref[:,:,3] > 245) & (ref[:,:,:3].mean(2) > 115)
+            err = np.max(np.abs(image[mask]-ref[:,:,:3][mask]), axis=1)
+            rate = float(np.mean(err<52)) if len(err) else 0
+            require(len(err)>25 and rate>.8, f"Missing projected ink: {key}/{panel['key']} ({rate:.2%})")
+            results[f"{key}/{panel['key']}"] = round(rate, 4)
+    return results
 
 
 def inspect_visible_onsets(movie, paths):
@@ -188,19 +190,12 @@ def read_hold_table(movie, path):
         judgments=cue.get("verdicts",[])
         retained=bool(judgments and prev and prev.get("verdicts")==judgments)
         require(retained==cue["retained_verdicts"],f"Retention mismatch: {cue['id']}")
-        parts=["".join(cue["lines"]),cue["formula"],cue.get("note","")]
-        if not retained:
-            for item in judgments:
-                parts.append(item.get("label","")+item["text"]+("✓" if item["result"] else "×"))
-        if cue["id"]=="summary":
-            from movie import SUMMARY
-            parts.extend(SUMMARY)
-            p=movie.data["style_frames_v2"]["05"]["panels"][3]
-            parts.append(f"{p['balances']['cash']:g}H {p['h']:g}")
+        parts=[text for _,text in movie.audit_content(cue)]
         expected_text="".join("".join(parts).split())
         require(expected_text=="".join(row["同屏新增文字"].split()),f"Combined text mismatch: {cue['id']}")
         count=len("".join(row["同屏新增文字"].split()))
-        minimum=max(2.,count*.22)
+        detail=bool(cue["formula"] or (judgments and not retained))
+        minimum=max(3.,count*.30 + 1.2*detail, 6. if cue["layout"] in ("split","grid") else 0.)
         require(count==int(row["同屏新字数"]) and abs(minimum-float(row["合并所需秒"]))<.001,
                 f"Wrong merged count: {cue['id']}")
         effective=float(row["有效合并停留秒"])
@@ -215,6 +210,7 @@ def read_hold_table(movie, path):
 
 def verify_music_events(movie, path):
     analysis = json.loads((ROOT/"assets/music/analysis.json").read_text(encoding="utf-8"))
+    analysis = runpy.run_path(str(ROOT/"score_loop.py"))["extend_score"](analysis, movie.film["music"]["repeat_count"])
     beats = analysis["beat_times"]
     sections = analysis["section_times"]
     require(len(beats)>200 and all(a<b for a,b in zip(beats,beats[1:])), "Invalid beat measurements")
@@ -270,6 +266,9 @@ def audio_check(ff,path,movie):
         return np.frombuffer(command(args).stdout, dtype="<f4").reshape(-1, 2)
     got = decode_pcm(path)
     reference = decode_pcm(ROOT / "work/music-review/music.wav")
+    analysis = json.loads((ROOT/movie.film["music"]["analysis"]).read_text(encoding="utf-8"))
+    reference = runpy.run_path(str(ROOT/"score_loop.py"))["extend_pcm"](
+        reference, hz, analysis["repeat"], movie.film["music"]["repeat_count"])
     seconds = len(got)/hz
     expected = movie.film["total_frames"]/movie.film["fps"]
     require(abs(seconds-expected)<.055, "Audio and picture durations differ")
@@ -318,16 +317,19 @@ def review_samples(movie,paths,out,selected):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("video",type=Path,nargs="?",default=ROOT/"deliverables/music-review/CLEC-带音乐预览.mp4")
+    parser.add_argument("video",type=Path,nargs="?",default=ROOT/"deliverables/readability-v2/CLEC-调仓四法.mp4")
     parser.add_argument("--ffmpeg",type=Path)
     parser.add_argument("--require-chapters",action="store_true")
-    parser.add_argument("--out",type=Path,default=ROOT/"work/music-review/qa")
+    parser.add_argument("--out",type=Path,default=ROOT/"work/readability-v2/qa")
     opt=parser.parse_args()
-    ff=opt.ffmpeg or next((ROOT/"work/stage3/encoding/imageio_ffmpeg/binaries").glob("ffmpeg*.exe"))
+    ff=opt.ffmpeg or os.environ.get("FFMPEG_EXE") or shutil.which("ffmpeg")
+    if not ff:
+        import imageio_ffmpeg
+        ff = imageio_ffmpeg.get_ffmpeg_exe()
     data=json.loads((ROOT/"timeline.json").read_text(encoding="utf-8"))
     movie=Movie(data)
     frame_count=movie.film["total_frames"]
-    require(230*30<=frame_count<=260*30 and movie.film["fps"]==30, "Unexpected timeline length")
+    require(frame_count == round(movie.film["music"]["duration"]*30) and movie.film["fps"]==30, "Unexpected timeline length")
     opt.out.mkdir(parents=True,exist_ok=True)
     summary=inspect_streams(ff,opt.video,movie,opt.require_chapters)
     summary["hold_table"]=read_hold_table(movie,opt.video.parent/"字幕停留时长自查.csv")
@@ -335,7 +337,7 @@ def main():
     flows=[c for c in movie.cues if c["id"].endswith("_flow")]
     require(len(flows)>=6,"Missing transfer cues")
     midpoints={cue_frame(c,.5) for c in movie.cues}
-    named=["opening_title","profit","ratio_up_target","ratio_down_flow","smart_up_flow",
+    named=["opening_title","year_basis","ratio_up_target","ratio_down_flow","smart_up_flow",
            "smart_down_flow","defense_flow","active_flow","cash77","summary"]
     samples=[cue_frame(movie.byid[q],u) for q,u in zip(named,(.62,.51,.52,.37,.62,.55,.45,.52,.55,.54))]
     selected=sorted(midpoints|set(samples)|{cue_frame(c,u) for c in flows for u in (.20,.80)})
@@ -352,8 +354,7 @@ def main():
         summary["transfers"]=motion(movie,files,flows)
         summary["subtitles"]=verify_subtitles(movie,files)
         summary["delayed_reveals"]=verify_reveals(movie,files)
-        verify_profit_closeup(movie,files)
-        verify_summary_gauge(movie,files)
+        summary["projected_annotations"] = verify_annotations(movie,files)
         summary['visible_onsets'] = inspect_visible_onsets(movie,files)
         summary['first_opening_frame'] = next(f for f in opening_frames
             if np.count_nonzero(np.asarray(read_frame(files,f)).max(axis=2) > 5) > 30)

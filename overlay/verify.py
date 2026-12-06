@@ -1,10 +1,11 @@
-"""Verify the Stage 2 PNGs with Pillow. Run with --check-plates to inspect the 3D plates too."""
+"""Verify current review PNGs. --legacy and --v2 select the archived Stage 2 deliveries."""
 
 import argparse
 import json
 from pathlib import Path
 import subprocess
 import sys
+import zipfile
 
 from PIL import Image, ImageChops
 
@@ -68,21 +69,63 @@ def check_plates(frames, timeline, version=""):
             print(f"{name}: decoded native 3D plate at {plate.size}")
 
 
+def verify_stills():
+    sys.path.insert(0, str(ROOT/"overlay"))
+    from build_animatic import FrameRenderer, OUT, checked_timeline, review_frames
+    renderer = FrameRenderer(checked_timeline())
+    wanted = list(review_frames(renderer.movie))
+    directory = OUT/"stills"
+    expected_files = {f"{i:02d}-{key}.png" for i, (_, key) in enumerate(wanted, 1)}
+    if {p.name for p in directory.glob("*.png")} != expected_files:
+        raise ValueError("Missing or stale review stills")
+    for i, (frame, key) in enumerate(wanted, 1):
+        photo, ink = renderer.tracks(frame)
+        reference = Image.alpha_composite(photo.convert("RGBA"), ink).convert("RGB")
+        actual = read_png(directory/f"{i:02d}-{key}.png", (540, 960)).convert("RGB")
+        if ImageChops.difference(reference, actual).getbbox():
+            raise ValueError(f"{key}: still differs from production frame {frame}")
+        # Full-bleed scrims belong to the photography. Measure visible foreground ink.
+        visible = ink.convert("L").point(lambda v: 255 if v > 90 else 0)
+        box = ImageChops.multiply(ink.getchannel("A"), visible).getbbox()
+        if not box or box[0] < 0 or box[1] < 60 or box[2] > 512 or box[3] > 806:
+            raise ValueError(f"{key}: overlay outside the mobile safe area: {box}")
+    print(f"{len(wanted)} review stills match their native composite and mobile safe area.")
+
+
+def check_archive(frames, version):
+    folder = ROOT/"deliverables"/version
+    archive = folder/("CLEC-Stage-2-V2.zip" if version else "CLEC-Stage-2.zip")
+    with zipfile.ZipFile(archive) as package:
+        for frame in frames:
+            name = f"stills/{frame}.png"
+            read_png(folder/name, SIZE)
+            if (folder/name).read_bytes() != package.read(name):
+                raise ValueError(f"{name}: archived PNG differs from delivered file")
+    print(f"{len(frames)} archived Stage 2 PNGs verified against their delivery ZIP.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--frames", choices=IDS, nargs="+", default=IDS)
     parser.add_argument("--check-plates", action="store_true")
     parser.add_argument("--v2", action="store_true")
+    parser.add_argument("--legacy", action="store_true", help="check the original Stage 2 stills")
     args = parser.parse_args()
     try:
-        subprocess.run([sys.executable, "-B", str(ROOT / "numbers.py"), "--check-timeline"], check=True)
+        subprocess.run([sys.executable, "-P", "-B", str(ROOT / "numbers.py"), "--check-timeline"], check=True)
+        if not (args.legacy or args.v2 or args.check_plates or args.frames != IDS):
+            verify_stills()
+            return
+        version = "v2" if args.v2 else ""
+        check_archive(args.frames, version)
         if args.check_plates:
             timeline = json.loads((ROOT / "timeline.json").read_text(encoding="utf-8"))
             check_plates(args.frames, timeline, "v2" if args.v2 else "")
-        for frame in args.frames:
-            check_frame(frame, "v2" if args.v2 else "")
+        if (ROOT/"work"/version/"type").is_dir() or args.check_plates:
+            for frame in args.frames:
+                check_frame(frame, version)
     except (ValueError, OSError, subprocess.CalledProcessError) as exc:
-        parser.exit(1, f"Stage 2 verification failed: {exc}\n")
+        parser.exit(1, f"Still verification failed: {exc}\n")
 
 
 if __name__ == "__main__":

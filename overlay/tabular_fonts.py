@@ -1,14 +1,16 @@
-"""Make private working copies of Inter with the OpenType tnum substitutions active."""
+"""Apply Inter's OpenType tnum mappings for Pillow builds without libRaqm."""
+from functools import lru_cache
+from io import BytesIO
 from pathlib import Path
-import sys
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "work/font-build"))
 from fontTools.ttLib import TTFont
 
+ROOT = Path(__file__).resolve().parents[1]
 
-def build(source):
-    font = TTFont(source)
+
+@lru_cache(maxsize=2)
+def tabular_bytes(source):
+    font = TTFont(source, recalcTimestamp=False)
     gsub = font["GSUB"].table
     feature = next(r for r in gsub.FeatureList.FeatureRecord if r.FeatureTag == "tnum")
     mapping = {}
@@ -23,9 +25,17 @@ def build(source):
                 cmap.cmap[codepoint] = mapping.get(glyph, glyph)
     digits = [font.getBestCmap()[ord(d)] for d in "0123456789"]
     assert len({font["hmtx"][glyph][0] for glyph in digits}) == 1
+    data = BytesIO()
+    font.save(data)
+    font.close()
+    return data.getvalue()
+
+
+def build(source):
+    """Export the same bytes for the older still compositors that read files."""
     out = ROOT / "work/fonts" / source.name
     out.parent.mkdir(parents=True, exist_ok=True)
-    font.save(out)
+    out.write_bytes(tabular_bytes(source))
 
 
 if __name__ == "__main__":

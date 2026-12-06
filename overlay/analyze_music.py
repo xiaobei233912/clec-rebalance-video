@@ -7,6 +7,7 @@ import csv
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -116,7 +117,11 @@ def write_sections(dest, analysis):
 def main():
     WORK.mkdir(exist_ok=True, parents=True)
     src = ROOT / 'impetus-sky-toes-main-version-03-33-9895.mp3'
-    ff = next((ROOT/'work/stage3/encoding/imageio_ffmpeg/binaries').glob('ffmpeg*.exe'))
+    ff = os.environ.get("FFMPEG_EXE") or shutil.which("ffmpeg")
+    if not ff:
+        sys.path.insert(0, str(ROOT/"work/stage3/encoding"))
+        import imageio_ffmpeg
+        ff = imageio_ffmpeg.get_ffmpeg_exe()
     source_wav = WORK / 'source.wav'
     subprocess.run([str(ff),'-v','error','-y','-i',str(src),'-map','0:a:0',
                     '-ar',str(SR),'-ac','2','-c:a','pcm_f32le',str(source_wav)],check=True)

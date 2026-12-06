@@ -22,16 +22,15 @@ def inspect(movie_file):
         age=c['reveal_delay_frames'] if kind=='判断揭晓' else 0
         start=c['start']+age
         layer=m.verdict_layer(key) if kind=='判断揭晓' else m.body_layer(key)
-        mask=np.array(layer.getchannel('A'))>242
-        if kind=='判断揭晓':
-            # Restrict to ✓/× glyphs (including both split cases), not accompanying equations.
-            x0=433 if key!='cash77' else 440
-            mask[:,:x0]=False
-        elif key!='opening_title' and key!='recall_down':
-            mask[:119,:]=False;mask[171:,:]=False
+        ref=np.asarray(layer)
+        background=extract(cap,start)
+        # Measure bright, newly appearing lettering at its actual typeset position.
+        # A rounded badge's backing and an unchanged kicker have no onset to measure.
+        mask=(ref[:,:,3]>242) & (ref[:,:,:3].mean(2)-background.mean(2)>80)
         assert np.count_nonzero(mask)>20,key
-        before=extract(cap,start)[mask]; color=np.asarray(layer)[:,:,:3][mask]
-        after=extract(cap,start+13)[mask];assert (np.linalg.norm(after-color,axis=1)<90).mean()>.85,key
+        before=background[mask]; color=ref[:,:,:3][mask]
+        after=extract(cap,start+m.film['fade_frames']+1)[mask]
+        assert (np.linalg.norm(after-color,axis=1)<90).mean()>.85,key
         measures=[]
         for i in range(1,5):
             close=extract(cap,start+i)[mask]
@@ -39,6 +38,7 @@ def inspect(movie_file):
             measures.append(dict(frame=start+i,over5=round(float((d>5).mean()),3),over10=round(float((d>10).mean()),3)))
         readable=next(x['frame'] for x in measures if x['over5']>=.1)
         rows.append(dict(cue=key,kind=kind,entry=start,encoded_measured=readable,editorial=e['frame'],measures=measures))
+    cap.release()
     return rows
 
 if __name__=='__main__':

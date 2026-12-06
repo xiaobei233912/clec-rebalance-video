@@ -1,4 +1,4 @@
-"""Build the stage-3 review movie from timeline.json and the Cycles sample sequences.
+"""Compose the readability review from timeline.json and the Cycles sample sequences.
 
 Run with the project Pillow/NumPy Python: build_animatic.py chapter 0 [1 ...],
 then build_animatic.py finish. Each chapter may be regenerated independently.
@@ -21,17 +21,18 @@ from PIL import Image, ImageFilter
 
 
 ROOT = Path(__file__).resolve().parents[1]
-WORK = ROOT / "work/music-review/edit"
-OUT = ROOT / "deliverables/music-review"
+WORK = ROOT / "work/readability-v2/edit"
+OUT = ROOT / "deliverables/readability-v2"
 sys.path[:0] = [str(ROOT/"scene"), str(ROOT/"overlay"), str(ROOT/"work/stage3/encoding")]
 from atlas_sample import Atlas
 from movie import Movie
 from pipe_onset import light_inlet
-import imageio_ffmpeg
-
-FF = imageio_ffmpeg.get_ffmpeg_exe()
+FF = os.environ.get("FFMPEG_EXE") or shutil.which("ffmpeg")
+if not FF:
+    import imageio_ffmpeg
+    FF = imageio_ffmpeg.get_ffmpeg_exe()
 BLENDER = os.environ.get("BLENDER_EXE") or shutil.which("blender") or str(
-    Path(os.environ["ProgramFiles"]) / "Blender Foundation/Blender 5.3/blender.exe")
+    Path(os.environ.get("ProgramFiles", "")) / "Blender Foundation/Blender 5.3/blender.exe")
 W, H = 540, 960
 
 
@@ -95,51 +96,103 @@ def close_writers(writers):
         raise RuntimeError("Video track encoding failed; inspect chapter logs")
 
 
+class FrameRenderer:
+    """The still proof and the VSE input tracks use identical pixels and projections."""
+
+    def __init__(self, data):
+        self.movie = Movie(data)
+        self.atlas = Atlas(ROOT / "work/v3r2/anim")
+        self.summary = Atlas(ROOT / "work/stage3-r3/anim")
+        self.backdrop = stage_background()
+        self.black = Image.new("RGB", self.backdrop.size)
+        self.last_key = None
+
+    def tracks(self, frame):
+        state = self.movie.state(frame)
+        cue = state["cue"]
+        age = frame - cue["start"]
+        panels = [(p["key"], p["progress"], tuple(p["rect"])) for p in state["panels"]]
+        flowing = cue["id"].endswith("_flow")
+        inlet_age = age if flowing and any(u < 1/24 for _, u, _ in panels) else None
+        key = (panels, inlet_age)
+        if key != self.last_key:
+            picture = self.backdrop.copy()
+            anchors = {}
+            for visual, progress, rect in panels:
+                source = self.summary if (self.summary.root/visual/"index.json").is_file() and cue["layout"] == "grid" else self.atlas
+                image, info = source.get(visual, progress)
+                anchors[visual] = info
+                if inlet_age is not None and progress < 1/24 and "capsule" not in info:
+                    image = light_inlet(image, source, visual, progress, age)
+                if visual == "opening_full" and image.size == picture.size:
+                    picture = image.copy()
+                else:
+                    place(picture, image, rect, visual == "opening")
+            self.picture, self.anchors, self.last_key = picture, anchors, key
+        picture = self.picture
+        film = self.movie.film
+        ch = cue["chapter"]
+        start, end = film["chapter_starts"][ch:ch+2]
+        distance = min(frame-start if ch else 999, end-1-frame if ch < len(film["chapter_names"])-1 else 999)
+        if distance < 10:
+            picture = picture.filter(ImageFilter.GaussianBlur(5*(1-distance/10)**2))
+        gain = min(1., max(0., (frame-film["opening_action_frame"]+1)/15), (film["total_frames"]-1-frame)/28)
+        if gain < 1:
+            picture = Image.blend(self.black, picture, gain)
+        text = self.movie.overlay(frame, state, self.anchors)
+        if frame > film["total_frames"]-30:
+            text.putalpha(text.getchannel("A").point(lambda v: round(v*gain)))
+        return picture, text
+
+
+def review_frames(movie):
+    # Opening proof inside the first three seconds. All other proofs are fully readable.
+    cuts = {"opening_title": None, "asset_qqq": .72, "asset_qld": .72, "asset_cash": .72, "year_basis": .6,
+            "ratio_up_target": .5, "ratio_up_flow": .63, "ratio_down_target": .5,
+            "ratio_down_flow": .62, "smart_up_market": .90, "smart_profit": .55, "smart_up_flow": .62,
+            "smart_down_market": .90, "smart_down_flow": .62, "defense_title": .6, "recall_up": .6,
+            "defense_decide": .55, "defense_flow": .68, "defense_result": .58,
+            "active_title": .6, "recall_down": .55, "active_decide": .55, "active_flow": .68,
+            "active_result": .55, "cash77": .60, "summary": .55}
+    missing = cuts.keys() - movie.byid.keys()
+    if missing:
+        raise ValueError(f"Review shots missing from the timeline: {sorted(missing)}")
+    for cue in movie.cues:
+        name = cue["id"]
+        if name not in cuts:
+            continue
+        fraction = cuts[name]
+        frame = (min(2*movie.film["fps"], cue["end"]-1) if fraction is None else
+                 cue["start"] + round((cue["end"]-1-cue["start"])*fraction))
+        if not cue["start"] <= frame < cue["end"]:
+            raise ValueError(f"Missing opening hook by two seconds: {name}")
+        yield frame, name
+
+
+def build_stills(data):
+    renderer = FrameRenderer(data)
+    directory = OUT/"stills"
+    directory.mkdir(parents=True, exist_ok=True)
+    for index, (frame, name) in enumerate(review_frames(renderer.movie), 1):
+        picture, text = renderer.tracks(frame)
+        still = Image.alpha_composite(picture.convert("RGBA"), text).convert("RGB")
+        still.save(directory/f"{index:02d}-{name}.png")
+    print(directory)
+
+
 def build_chapter(data, ch):
     film=data["film"]
     start,end=film["chapter_starts"][ch:ch+2]
     directory=WORK/f"{ch:02}"
     directory.mkdir(exist_ok=True,parents=True)
-    movie,atlas=Movie(data),Atlas(ROOT/"work/v3r2/anim")
-    summary_atlas = Atlas(ROOT/"work/stage3-r3/anim") if ch == 6 else None
-    backdrop=stage_background()
-    black=Image.new("RGB",backdrop.size)
-    last_key=last_picture=last_anchors=None
+    renderer = FrameRenderer(data)
     with ExitStack() as stack:
         photo=writer(directory,"photography.mkv","rgb24",[
             "-c:v","libx264rgb","-threads","2","-crf","0","-preset","ultrafast","-g","30"],film["fps"],stack)
         titles=writer(directory,"typography.mov","rgba",[
             "-c:v","qtrle","-threads","2","-pix_fmt","argb"],film["fps"],stack)
         for frame in range(start,end):
-            st=movie.state(frame)
-            key=tuple((p["key"],p["progress"],tuple(p["rect"])) for p in st["panels"])
-            if key!=last_key:
-                picture=backdrop.copy()
-                anchors={}
-                for visual,progress,rect in key:
-                    source = atlas
-                    if summary_atlas and (visual == "summary4" or (summary_atlas.root/visual/"index.json").is_file()):
-                        source = summary_atlas
-                    image,anchors[visual]=source.get(visual,progress)
-                    if st['shot'].endswith('_flow') and progress < 1/24 and 'capsule' not in anchors[visual]:
-                        image=light_inlet(image,source,visual,progress,frame-st['cue']['start'])
-                    if visual=="opening_full" and image.size==picture.size:
-                        picture=image.copy()
-                    else:
-                        place(picture,image,rect,visual=="opening")
-                last_key,last_picture,last_anchors=key,picture,anchors
-            picture=last_picture
-            # Rack out/in around chapter cuts without softening the captions.
-            boundary_distance=min(frame-start if ch else 999,end-1-frame if ch<6 else 999)
-            if boundary_distance<10:
-                picture=picture.filter(ImageFilter.GaussianBlur(5*(1-boundary_distance/10)**2))
-            opening_gain = max(0., (frame - film["opening_action_frame"] + 1) / 15)
-            opacity=min(1.,opening_gain,(film["total_frames"]-1-frame)/28)
-            if opacity<1:
-                picture=Image.blend(black,picture,max(0.,opacity))
-            text=movie.overlay(frame,st,last_anchors)
-            if frame>film["total_frames"]-30:
-                text.putalpha(text.getchannel("A").point(lambda v:round(v*max(0.,opacity))))
+            picture, text = renderer.tracks(frame)
             photo.stdin.write(picture.tobytes())
             titles.stdin.write(text.tobytes())
         close_writers([photo,titles])
@@ -165,6 +218,8 @@ def mix_music(film):
                           "-ac", "2", "-ar", str(rate), "-f", "f32le", "pipe:1"],
                          stdout=subprocess.PIPE, check=True).stdout
     audio = np.frombuffer(raw, dtype="<f4").reshape(-1, 2)
+    extend_pcm = runpy.run_path(str(ROOT/"score_loop.py"))["extend_pcm"]
+    audio = extend_pcm(audio, rate, analysis["repeat"], film["music"]["repeat_count"])
     if abs(len(audio) - length) > rate / fps:
         raise ValueError("Edited music and timeline must end within one picture frame")
     cue = next(c for c in film["cues"] if c["id"] == "cash77")
@@ -201,7 +256,7 @@ def finish(data):
     (WORK/"chapters.ffmeta").write_text("\n".join(meta)+"\n",encoding="utf-8")
     (WORK/"concat.txt").write_text("".join(f"file '{i:02}/picture.mp4'\nduration {(end-start)/film['fps']:.9f}\n"
                                           for i,(start,end,_) in enumerate(chapters)),encoding="ascii")
-    target=OUT/"CLEC-带音乐预览.mp4"
+    target=OUT/"CLEC-调仓四法.mp4"
     temp=WORK/"mux.mp4"
     subprocess.run([FF,"-loglevel","error","-y","-f","concat","-safe","0","-i",str(WORK/"concat.txt"),
                     "-i",str(music),"-i",str(WORK/"chapters.ffmeta"),
@@ -214,11 +269,12 @@ def finish(data):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=["chapter","finish"])
+    parser.add_argument("action",choices=["stills","chapter","finish"])
     parser.add_argument("chapters",type=int,nargs="*")
     args=parser.parse_args()
     data=checked_timeline()
-    if args.action=="finish":finish(data)
+    if args.action=="stills":build_stills(data)
+    elif args.action=="finish":finish(data)
     else:
         for ch in args.chapters or range(7):
             build_chapter(data,ch)

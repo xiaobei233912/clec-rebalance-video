@@ -6,15 +6,15 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / 'deliverables/music-review'
-QA = ROOT / 'work/music-review/qa'
+OUTPUT = ROOT / 'deliverables/readability-v2'
+QA = ROOT / 'work/readability-v2/qa'
 
 
 def main():
     film = json.loads((ROOT/'timeline.json').read_text(encoding='utf-8'))['film']
     images = json.loads((QA/'encoded-check.json').read_text(encoding='utf-8'))
     flows = json.loads((QA/'flow-onsets.json').read_text(encoding='utf-8'))
-    with (OUTPUT/'CLEC-带音乐预览.mp4').open('rb') as source:
+    with (OUTPUT/'CLEC-调仓四法.mp4').open('rb') as source:
         assert flows['video_sha256'] == hashlib.file_digest(source,'sha256').hexdigest()
     assert images['decoded_frames'] == film['total_frames']
     glyphs = json.loads((QA/'glyph-onsets.json').read_text(encoding='utf-8'))

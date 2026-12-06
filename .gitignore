@@ -40,3 +40,12 @@ Thumbs.db
 !/work/music-review/qa/
 !/work/music-review/visual/
 /work/music-review/visual/flow-timing-test.mp4
+
+# Keep the portable decoded-film evidence; local tracks and sample images are large.
+!/work/readability-v2/
+/work/readability-v2/*
+!/work/readability-v2/qa/
+/work/readability-v2/qa/*
+!/work/readability-v2/qa/encoded-check.json
+!/work/readability-v2/qa/flow-onsets.json
+!/work/readability-v2/qa/glyph-onsets.json
