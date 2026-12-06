@@ -73,15 +73,29 @@ class Atlas:
     def _exact(self, key, filename):
         return Image.fromarray(self.source(key,filename))
 
-    def get(self, key, u):
+    def interval(self, key, u):
         units, frames = self.index(key)
         u = max(units[0], min(float(u), units[-1]))
         i = max(0, bisect_right(units, u)-1)
         a = frames[i]
         if i == len(frames)-1 or abs(u - units[i]) < 1e-7:
-            return self._exact(key, a["file"]), a["anchors"]
+            return a, a, 0.
         b = frames[i+1]
-        t = (u-units[i])/(units[i+1]-units[i])
+        return a, b, (u-units[i])/(units[i+1]-units[i])
+
+    def geometry(self, key, u):
+        """Return the projected geometry even on checkouts without the optical plates."""
+        a, b, t = self.interval(key, u)
+        if t == 0.:
+            return a["anchors"]
+        anchor = interpolate_metadata(a["anchors"], b["anchors"], t)
+        anchor["size"] = a["anchors"]["size"]
+        return anchor
+
+    def get(self, key, u):
+        a, b, t = self.interval(key, u)
+        if t == 0.:
+            return self._exact(key, a["file"]), a["anchors"]
         af, bf = self.source(key,a["file"]), self.source(key,b["file"])
         forward, backward = self.motion(key,a["file"],b["file"])
         h,w = af.shape[:2]
@@ -91,6 +105,4 @@ class Atlas:
         aw = cv2.remap(af,grid-forward*t,None,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
         bw = cv2.remap(bf,grid-backward*(1-t),None,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
         out = cv2.addWeighted(aw,1-t,bw,t,0)
-        anchor = interpolate_metadata(a["anchors"], b["anchors"], t)
-        anchor["size"] = [w,h]
-        return Image.fromarray(out), anchor
+        return Image.fromarray(out), self.geometry(key, u)

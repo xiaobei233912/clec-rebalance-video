@@ -49,3 +49,16 @@ Thumbs.db
 !/work/readability-v2/qa/encoded-check.json
 !/work/readability-v2/qa/flow-onsets.json
 !/work/readability-v2/qa/glyph-onsets.json
+
+# The HD Cycles plates are reproducible. Keep their projection metadata and the delivery checks.
+!/work/apple-polish-v3/
+/work/apple-polish-v3/*
+!/work/apple-polish-v3/atlas/
+!/work/apple-polish-v3/atlas/*/
+/work/apple-polish-v3/atlas/*/*
+!/work/apple-polish-v3/atlas/*/index.json
+!/work/apple-polish-v3/qa/
+/work/apple-polish-v3/qa/*
+!/work/apple-polish-v3/qa/encoded-check.json
+!/work/apple-polish-v3/qa/flow-onsets.json
+!/work/apple-polish-v3/qa/glyph-onsets.json

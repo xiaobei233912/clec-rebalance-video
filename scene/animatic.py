@@ -188,11 +188,7 @@ def settle_surface(asset, x, y, level, u):
                     p.co.z += amplitude*math.sin((p.co.x-x)*2.1 + (p.co.y-y)*.7)
 
 
-def render_sample(tl, key, u, filepath, level_height=None):
-    panel,frame,phase = state(tl,key,u)
-    if level_height is None:
-        def level_height(asset, amount):
-            return optics.DATUM + optics.SCALE * amount
+def plate_size(key, frame, scale=1):
     if key=="opening_full":
         w,h=540,960
     elif frame.startswith("05"):
@@ -201,10 +197,20 @@ def render_sample(tl, key, u, filepath, level_height=None):
         w,h=500,170
     else:
         w,h=540,375
+    return w*scale, h*scale
+
+
+def render_sample(tl, key, u, filepath, level_height=None, *, scale=1, samples=16,
+                  tank_builder=None):
+    panel,frame,phase = state(tl,key,u)
+    if level_height is None:
+        def level_height(asset, amount):
+            return optics.DATUM + optics.SCALE * amount
+    w, h = plate_size(key, frame, scale)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc=bpy.context.scene
     configure_cycles(sc)
-    sc.cycles.samples=16
+    sc.cycles.samples=samples
     sc.cycles.use_adaptive_sampling=False
     sc.cycles.max_bounces=12
     sc.cycles.transparent_max_bounces=16
@@ -233,7 +239,7 @@ def render_sample(tl, key, u, filepath, level_height=None):
     surface=optics.DATUM+optics.SCALE*panel["balances"].get("QLD",0)
     animate_camera(sc,cam,frame,key,u,phase,pos,surface)
     for k,(x,y) in pos.items():
-        rig.build_tank(k,x,y,panel,frame)
+        (tank_builder or rig.build_tank)(k,x,y,panel,frame)
         if phase=="summary":
             settle_surface(k,x,y,level_height(k,panel["balances"][k]),u)
     if phase=="opening":
