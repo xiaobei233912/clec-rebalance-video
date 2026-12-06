@@ -1,0 +1,878 @@
+{
+  "video": "Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709/unknown/unknown, progressive), 1080x1920, 699 kb/s, 30 fps, 30 tbr, 30k tbn (default)",
+  "audio": "Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 255 kb/s (default)",
+  "chapters": [
+    [
+      "0.000000",
+      "11.466667"
+    ],
+    [
+      "11.466667",
+      "29.433333"
+    ],
+    [
+      "29.433333",
+      "75.866667"
+    ],
+    [
+      "75.866667",
+      "123.633333"
+    ],
+    [
+      "123.633333",
+      "179.666667"
+    ],
+    [
+      "179.666667",
+      "237.133333"
+    ],
+    [
+      "237.133333",
+      "257.333333"
+    ]
+  ],
+  "hold_table": {
+    "rows": 37,
+    "all_passed": true
+  },
+  "music_events": {
+    "events": 26,
+    "sections": [
+      0.0,
+      13.07,
+      60.98,
+      63.31,
+      80.6,
+      87.37,
+      94.59,
+      100.93,
+      124.44,
+      145.64,
+      185.82,
+      208.43,
+      215.93,
+      257.3261458333333
+    ],
+    "max_absolute_frames": 2.4
+  },
+  "samples": [
+    {
+      "frame": 127,
+      "seconds": 4.233,
+      "cue": "opening_title",
+      "panels": []
+    },
+    {
+      "frame": 795,
+      "seconds": 26.5,
+      "cue": "year_basis",
+      "panels": [
+        {
+          "key": "setup_front",
+          "progress": 1.0,
+          "expected_balances": {}
+        }
+      ]
+    },
+    {
+      "frame": 1323,
+      "seconds": 44.1,
+      "cue": "ratio_up_target",
+      "panels": [
+        {
+          "key": "ratio_up_grow",
+          "progress": 0.0,
+          "expected_balances": {
+            "QQQ": 91.0,
+            "cash": 30.0
+          }
+        }
+      ]
+    },
+    {
+      "frame": 2082,
+      "seconds": 69.4,
+      "cue": "ratio_down_flow",
+      "panels": [
+        {
+          "key": "ratio_down",
+          "progress": 0.1955,
+          "expected_balances": {
+            "QQQ": 56.8,
+            "cash": 29.2
+          }
+        }
+      ]
+    },
+    {
+      "frame": 2937,
+      "seconds": 97.9,
+      "cue": "smart_up_flow",
+      "panels": [
+        {
+          "key": "smart_up",
+          "progress": 0.7815,
+          "expected_balances": {
+            "QQQ": 120.0,
+            "QLD": 51.5,
+            "cash": 63.5
+          }
+        }
+      ]
+    },
+    {
+      "frame": 3541,
+      "seconds": 118.033,
+      "cue": "smart_down_flow",
+      "panels": [
+        {
+          "key": "smart_down",
+          "progress": 0.6315,
+          "expected_balances": {
+            "QQQ": 80.0,
+            "QLD": 27.5,
+            "cash": 57.5
+          }
+        }
+      ]
+    },
+    {
+      "frame": 5026,
+      "seconds": 167.533,
+      "cue": "defense_flow",
+      "panels": [
+        {
+          "key": "defense_high",
+          "progress": 0.36,
+          "expected_balances": {
+            "QQQ": 80.0,
+            "QLD": 26.4,
+            "cash": 88.6
+          }
+        },
+        {
+          "key": "defense_low",
+          "progress": 0.36,
+          "expected_balances": {
+            "QQQ": 78.6,
+            "QLD": 26.4,
+            "cash": 60.0
+          }
+        }
+      ]
+    },
+    {
+      "frame": 6382,
+      "seconds": 212.733,
+      "cue": "active_flow",
+      "panels": [
+        {
+          "key": "active_high",
+          "progress": 0.5559,
+          "expected_balances": {
+            "QQQ": 122.5,
+            "QLD": 52.5,
+            "cash": 90.0
+          }
+        },
+        {
+          "key": "active_low",
+          "progress": 0.5559,
+          "expected_balances": {
+            "QQQ": 120.0,
+            "QLD": 52.5,
+            "cash": 62.5
+          }
+        }
+      ]
+    },
+    {
+      "frame": 6923,
+      "seconds": 230.767,
+      "cue": "cash77",
+      "panels": [
+        {
+          "key": "cash77",
+          "progress": 0.0,
+          "expected_balances": {}
+        }
+      ]
+    },
+    {
+      "frame": 7441,
+      "seconds": 248.033,
+      "cue": "summary",
+      "panels": [
+        {
+          "key": "summary1",
+          "progress": 0.6123,
+          "expected_balances": {}
+        },
+        {
+          "key": "summary2",
+          "progress": 0.6123,
+          "expected_balances": {}
+        },
+        {
+          "key": "summary3",
+          "progress": 0.6123,
+          "expected_balances": {}
+        },
+        {
+          "key": "summary4",
+          "progress": 0.6123,
+          "expected_balances": {}
+        }
+      ]
+    }
+  ],
+  "transfers": [
+    {
+      "cue": "ratio_up_flow",
+      "panel": 1,
+      "frames": [
+        1472,
+        1503,
+        1535
+      ],
+      "box": [
+        162,
+        487,
+        929,
+        990
+      ],
+      "changed_fraction": [
+        0.060718,
+        0.055568
+      ]
+    },
+    {
+      "cue": "ratio_down_flow",
+      "panel": 1,
+      "frames": [
+        2064,
+        2096,
+        2129
+      ],
+      "box": [
+        162,
+        487,
+        929,
+        990
+      ],
+      "changed_fraction": [
+        0.053968,
+        0.050259
+      ]
+    },
+    {
+      "cue": "smart_up_flow",
+      "panel": 1,
+      "frames": [
+        2888,
+        2923,
+        2958
+      ],
+      "box": [
+        162,
+        487,
+        929,
+        990
+      ],
+      "changed_fraction": [
+        0.037071,
+        0.035581
+      ]
+    },
+    {
+      "cue": "smart_down_flow",
+      "panel": 1,
+      "frames": [
+        3501,
+        3536,
+        3570
+      ],
+      "box": [
+        162,
+        487,
+        929,
+        990
+      ],
+      "changed_fraction": [
+        0.043061,
+        0.040972
+      ]
+    },
+    {
+      "cue": "defense_flow",
+      "panel": 1,
+      "frames": [
+        4975,
+        5036,
+        5098
+      ],
+      "box": [
+        190,
+        541,
+        900,
+        769
+      ],
+      "changed_fraction": [
+        0.041858,
+        0.038454
+      ]
+    },
+    {
+      "cue": "defense_flow",
+      "panel": 2,
+      "frames": [
+        4975,
+        5036,
+        5098
+      ],
+      "box": [
+        190,
+        1059,
+        900,
+        1287
+      ],
+      "changed_fraction": [
+        0.04082,
+        0.038862
+      ]
+    },
+    {
+      "cue": "active_flow",
+      "panel": 1,
+      "frames": [
+        6317,
+        6378,
+        6439
+      ],
+      "box": [
+        190,
+        541,
+        900,
+        769
+      ],
+      "changed_fraction": [
+        0.11435,
+        0.115907
+      ]
+    },
+    {
+      "cue": "active_flow",
+      "panel": 2,
+      "frames": [
+        6317,
+        6378,
+        6439
+      ],
+      "box": [
+        190,
+        1059,
+        900,
+        1287
+      ],
+      "changed_fraction": [
+        0.111193,
+        0.114498
+      ]
+    }
+  ],
+  "subtitles": [
+    {
+      "cue": "opening_title",
+      "frame": 102,
+      "ink_pixels": 40654,
+      "match_within_42": 1.0,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "opening_question",
+      "frame": 274,
+      "ink_pixels": 39446,
+      "match_within_42": 1.0,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "asset_qqq",
+      "frame": 404,
+      "ink_pixels": 14671,
+      "match_within_42": 0.99918,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "asset_qld",
+      "frame": 523,
+      "ink_pixels": 14936,
+      "match_within_42": 1.0,
+      "median_rgb_error": 3.0
+    },
+    {
+      "cue": "asset_cash",
+      "frame": 643,
+      "ink_pixels": 12372,
+      "match_within_42": 1.0,
+      "median_rgb_error": 3.0
+    },
+    {
+      "cue": "year_basis",
+      "frame": 793,
+      "ink_pixels": 15770,
+      "match_within_42": 1.0,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "chapter_ratio",
+      "frame": 970,
+      "ink_pixels": 27229,
+      "match_within_42": 1.0,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "ratio_up_market",
+      "frame": 1121,
+      "ink_pixels": 17307,
+      "match_within_42": 1.0,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "ratio_up_target",
+      "frame": 1317,
+      "ink_pixels": 19052,
+      "match_within_42": 1.0,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "ratio_up_flow",
+      "frame": 1503,
+      "ink_pixels": 16460,
+      "match_within_42": 1.0,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "ratio_up_end",
+      "frame": 1609,
+      "ink_pixels": 16346,
+      "match_within_42": 1.0,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "ratio_down_market",
+      "frame": 1729,
+      "ink_pixels": 17557,
+      "match_within_42": 0.99903,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "ratio_down_target",
+      "frame": 1918,
+      "ink_pixels": 18990,
+      "match_within_42": 0.9991,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "ratio_down_flow",
+      "frame": 2096,
+      "ink_pixels": 16079,
+      "match_within_42": 0.99894,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "ratio_idea",
+      "frame": 2214,
+      "ink_pixels": 17765,
+      "match_within_42": 0.99904,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "chapter_smart",
+      "frame": 2338,
+      "ink_pixels": 19505,
+      "match_within_42": 1.0,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "smart_up_market",
+      "frame": 2560,
+      "ink_pixels": 19404,
+      "match_within_42": 1.0,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "smart_profit",
+      "frame": 2792,
+      "ink_pixels": 14169,
+      "match_within_42": 1.0,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "smart_up_flow",
+      "frame": 2923,
+      "ink_pixels": 13016,
+      "match_within_42": 1.0,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "smart_up_end",
+      "frame": 3037,
+      "ink_pixels": 13557,
+      "match_within_42": 1.0,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "smart_down_market",
+      "frame": 3231,
+      "ink_pixels": 18394,
+      "match_within_42": 0.99908,
+      "median_rgb_error": 3.0
+    },
+    {
+      "cue": "smart_down_d",
+      "frame": 3424,
+      "ink_pixels": 12697,
+      "match_within_42": 0.99874,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "smart_down_flow",
+      "frame": 3536,
+      "ink_pixels": 14127,
+      "match_within_42": 0.99809,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "smart_idea",
+      "frame": 3651,
+      "ink_pixels": 14216,
+      "match_within_42": 0.99887,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "chapter_defense",
+      "frame": 3781,
+      "ink_pixels": 20909,
+      "match_within_42": 1.0,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "defense_title",
+      "frame": 4050,
+      "ink_pixels": 24623,
+      "match_within_42": 0.99874,
+      "median_rgb_error": 3.0
+    },
+    {
+      "cue": "recall_up",
+      "frame": 4329,
+      "ink_pixels": 14469,
+      "match_within_42": 1.0,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "defense_decide",
+      "frame": 4672,
+      "ink_pixels": 26744,
+      "match_within_42": 0.99835,
+      "median_rgb_error": 3.0
+    },
+    {
+      "cue": "defense_flow",
+      "frame": 5036,
+      "ink_pixels": 15386,
+      "match_within_42": 0.99831,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "defense_result",
+      "frame": 5264,
+      "ink_pixels": 21569,
+      "match_within_42": 0.99879,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "chapter_active",
+      "frame": 5482,
+      "ink_pixels": 23719,
+      "match_within_42": 1.0,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "recall_down",
+      "frame": 5709,
+      "ink_pixels": 19726,
+      "match_within_42": 0.99853,
+      "median_rgb_error": 3.0
+    },
+    {
+      "cue": "active_decide",
+      "frame": 6061,
+      "ink_pixels": 24674,
+      "match_within_42": 0.99931,
+      "median_rgb_error": 3.0
+    },
+    {
+      "cue": "active_flow",
+      "frame": 6378,
+      "ink_pixels": 15730,
+      "match_within_42": 0.99949,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "active_result",
+      "frame": 6585,
+      "ink_pixels": 21902,
+      "match_within_42": 0.99959,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "cash77",
+      "frame": 6902,
+      "ink_pixels": 18503,
+      "match_within_42": 0.99897,
+      "median_rgb_error": 2.0
+    },
+    {
+      "cue": "summary",
+      "frame": 7416,
+      "ink_pixels": 29623,
+      "match_within_42": 1.0,
+      "median_rgb_error": 3.0
+    }
+  ],
+  "delayed_reveals": [
+    {
+      "id": "ratio_up_target",
+      "delay": 8,
+      "ink_match_before_after": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "ratio_down_target",
+      "delay": 8,
+      "ink_match_before_after": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "smart_up_market",
+      "delay": 8,
+      "ink_match_before_after": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "smart_down_market",
+      "delay": 8,
+      "ink_match_before_after": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "defense_title",
+      "delay": 8,
+      "ink_match_before_after": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "defense_decide",
+      "delay": 8,
+      "ink_match_before_after": [
+        0.0,
+        0.9977722447909841
+      ]
+    },
+    {
+      "id": "active_decide",
+      "delay": 8,
+      "ink_match_before_after": [
+        0.0,
+        0.9975562925466923
+      ]
+    }
+  ],
+  "projected_annotations": {
+    "ratio_up_target/ratio_up_grow": 0.9918,
+    "ratio_down_target/ratio_down_grow": 0.9938,
+    "smart_profit/smart_up_grow": 0.9702,
+    "defense_flow/defense_high": 0.963,
+    "defense_flow/defense_low": 0.9612,
+    "active_flow/active_high": 0.9488,
+    "active_flow/active_low": 0.951,
+    "summary/summary4": 1.0
+  },
+  "visible_onsets": [
+    {
+      "cue": "opening_title",
+      "kind": "片头标题入点",
+      "first_visible_frame": 1,
+      "measured_offset": -1.4
+    },
+    {
+      "cue": "opening_question",
+      "kind": "片头提问入点",
+      "first_visible_frame": 207,
+      "measured_offset": -0.3
+    },
+    {
+      "cue": "asset_qqq",
+      "kind": "章节入点",
+      "first_visible_frame": 345,
+      "measured_offset": 0.9
+    },
+    {
+      "cue": "chapter_ratio",
+      "kind": "章节入点",
+      "first_visible_frame": 884,
+      "measured_offset": 1.4
+    },
+    {
+      "cue": "chapter_smart",
+      "kind": "章节入点",
+      "first_visible_frame": 2277,
+      "measured_offset": 0.6
+    },
+    {
+      "cue": "chapter_defense",
+      "kind": "章节入点",
+      "first_visible_frame": 3710,
+      "measured_offset": 0.8
+    },
+    {
+      "cue": "recall_up",
+      "kind": "回顾卡入点",
+      "first_visible_frame": 4249,
+      "measured_offset": -0.2
+    },
+    {
+      "cue": "defense_decide",
+      "kind": "判断揭晓",
+      "first_visible_frame": 4420,
+      "measured_offset": -0.2
+    },
+    {
+      "cue": "chapter_active",
+      "kind": "章节入点",
+      "first_visible_frame": 5391,
+      "measured_offset": 0.6
+    },
+    {
+      "cue": "recall_down",
+      "kind": "回顾卡入点",
+      "first_visible_frame": 5575,
+      "measured_offset": 0.4
+    },
+    {
+      "cue": "active_decide",
+      "kind": "判断揭晓",
+      "first_visible_frame": 5854,
+      "measured_offset": 0.4
+    },
+    {
+      "cue": "cash77",
+      "kind": "判断揭晓",
+      "first_visible_frame": 6692,
+      "measured_offset": 0.2
+    },
+    {
+      "cue": "summary",
+      "kind": "章节入点",
+      "first_visible_frame": 7115,
+      "measured_offset": 1.1
+    }
+  ],
+  "black_cards": {
+    "0": {
+      "cue": "opening_title",
+      "background_peak_rgb": 0
+    },
+    "102": {
+      "cue": "opening_title",
+      "background_peak_rgb": 0
+    },
+    "205": {
+      "cue": "opening_title",
+      "background_peak_rgb": 2
+    },
+    "206": {
+      "cue": "opening_question",
+      "background_peak_rgb": 0
+    },
+    "274": {
+      "cue": "opening_question",
+      "background_peak_rgb": 0
+    },
+    "343": {
+      "cue": "opening_question",
+      "background_peak_rgb": 0
+    },
+    "883": {
+      "cue": "chapter_ratio",
+      "background_peak_rgb": 0
+    },
+    "970": {
+      "cue": "chapter_ratio",
+      "background_peak_rgb": 0
+    },
+    "1057": {
+      "cue": "chapter_ratio",
+      "background_peak_rgb": 0
+    },
+    "2276": {
+      "cue": "chapter_smart",
+      "background_peak_rgb": 0
+    },
+    "2338": {
+      "cue": "chapter_smart",
+      "background_peak_rgb": 0
+    },
+    "2399": {
+      "cue": "chapter_smart",
+      "background_peak_rgb": 0
+    },
+    "3709": {
+      "cue": "chapter_defense",
+      "background_peak_rgb": 0
+    },
+    "3781": {
+      "cue": "chapter_defense",
+      "background_peak_rgb": 0
+    },
+    "3852": {
+      "cue": "chapter_defense",
+      "background_peak_rgb": 0
+    },
+    "5390": {
+      "cue": "chapter_active",
+      "background_peak_rgb": 0
+    },
+    "5482": {
+      "cue": "chapter_active",
+      "background_peak_rgb": 0
+    },
+    "5573": {
+      "cue": "chapter_active",
+      "background_peak_rgb": 0
+    },
+    "60": {
+      "cue": "opening_title",
+      "background_peak_rgb": 0
+    }
+  },
+  "first_opening_frame": 1,
+  "decoded_frames": 7720,
+  "audio_check": {
+    "decoded_seconds": 257.3333125,
+    "min_stereo_correlation": 0.9997003340256801,
+    "duck_relative_db": -5.998893505632418,
+    "base_gain_db": -1.2073558445799013
+  }
+}

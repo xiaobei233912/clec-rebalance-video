@@ -1,0 +1,379 @@
+[
+  {
+    "cue": "opening_title",
+    "kind": "片头标题入点",
+    "entry": 0,
+    "encoded_measured": 1,
+    "editorial": 1,
+    "measures": [
+      {
+        "frame": 1,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 2,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 3,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 4,
+        "over5": 1.0,
+        "over10": 1.0
+      }
+    ]
+  },
+  {
+    "cue": "opening_question",
+    "kind": "片头提问入点",
+    "entry": 206,
+    "encoded_measured": 207,
+    "editorial": 207,
+    "measures": [
+      {
+        "frame": 207,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 208,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 209,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 210,
+        "over5": 1.0,
+        "over10": 1.0
+      }
+    ]
+  },
+  {
+    "cue": "asset_qqq",
+    "kind": "章节入点",
+    "entry": 344,
+    "encoded_measured": 345,
+    "editorial": 345,
+    "measures": [
+      {
+        "frame": 345,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 346,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 347,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 348,
+        "over5": 1.0,
+        "over10": 1.0
+      }
+    ]
+  },
+  {
+    "cue": "chapter_ratio",
+    "kind": "章节入点",
+    "entry": 883,
+    "encoded_measured": 884,
+    "editorial": 884,
+    "measures": [
+      {
+        "frame": 884,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 885,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 886,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 887,
+        "over5": 1.0,
+        "over10": 1.0
+      }
+    ]
+  },
+  {
+    "cue": "chapter_smart",
+    "kind": "章节入点",
+    "entry": 2276,
+    "encoded_measured": 2277,
+    "editorial": 2277,
+    "measures": [
+      {
+        "frame": 2277,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 2278,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 2279,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 2280,
+        "over5": 1.0,
+        "over10": 1.0
+      }
+    ]
+  },
+  {
+    "cue": "chapter_defense",
+    "kind": "章节入点",
+    "entry": 3709,
+    "encoded_measured": 3710,
+    "editorial": 3710,
+    "measures": [
+      {
+        "frame": 3710,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 3711,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 3712,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 3713,
+        "over5": 1.0,
+        "over10": 1.0
+      }
+    ]
+  },
+  {
+    "cue": "recall_up",
+    "kind": "回顾卡入点",
+    "entry": 4248,
+    "encoded_measured": 4249,
+    "editorial": 4249,
+    "measures": [
+      {
+        "frame": 4249,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 4250,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 4251,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 4252,
+        "over5": 1.0,
+        "over10": 1.0
+      }
+    ]
+  },
+  {
+    "cue": "defense_decide",
+    "kind": "判断揭晓",
+    "entry": 4419,
+    "encoded_measured": 4420,
+    "editorial": 4420,
+    "measures": [
+      {
+        "frame": 4420,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 4421,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 4422,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 4423,
+        "over5": 1.0,
+        "over10": 1.0
+      }
+    ]
+  },
+  {
+    "cue": "chapter_active",
+    "kind": "章节入点",
+    "entry": 5390,
+    "encoded_measured": 5391,
+    "editorial": 5391,
+    "measures": [
+      {
+        "frame": 5391,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 5392,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 5393,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 5394,
+        "over5": 1.0,
+        "over10": 1.0
+      }
+    ]
+  },
+  {
+    "cue": "recall_down",
+    "kind": "回顾卡入点",
+    "entry": 5574,
+    "encoded_measured": 5575,
+    "editorial": 5575,
+    "measures": [
+      {
+        "frame": 5575,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 5576,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 5577,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 5578,
+        "over5": 1.0,
+        "over10": 1.0
+      }
+    ]
+  },
+  {
+    "cue": "active_decide",
+    "kind": "判断揭晓",
+    "entry": 5853,
+    "encoded_measured": 5854,
+    "editorial": 5854,
+    "measures": [
+      {
+        "frame": 5854,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 5855,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 5856,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 5857,
+        "over5": 1.0,
+        "over10": 1.0
+      }
+    ]
+  },
+  {
+    "cue": "cash77",
+    "kind": "判断揭晓",
+    "entry": 6691,
+    "encoded_measured": 6692,
+    "editorial": 6692,
+    "measures": [
+      {
+        "frame": 6692,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 6693,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 6694,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 6695,
+        "over5": 1.0,
+        "over10": 1.0
+      }
+    ]
+  },
+  {
+    "cue": "summary",
+    "kind": "章节入点",
+    "entry": 7114,
+    "encoded_measured": 7115,
+    "editorial": 7115,
+    "measures": [
+      {
+        "frame": 7115,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 7116,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 7117,
+        "over5": 1.0,
+        "over10": 1.0
+      },
+      {
+        "frame": 7118,
+        "over5": 1.0,
+        "over10": 1.0
+      }
+    ]
+  }
+]

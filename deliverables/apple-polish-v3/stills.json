@@ -1,0 +1,200 @@
+[
+  {
+    "file": "01-opening_title.png",
+    "frame": 60,
+    "cue": "opening_title",
+    "sha256": "5077d8e4a356fbe252b11ae3e3baa35e2850bc44c057e132d4c4ca7ff455bd48"
+  },
+  {
+    "file": "02-asset_qqq.png",
+    "frame": 431,
+    "cue": "asset_qqq",
+    "sha256": "7fe28f93aa3993a305ed1e9f744b0b5123d8d8c9dfd4858645df9afcfb71566f"
+  },
+  {
+    "file": "03-asset_qld.png",
+    "frame": 548,
+    "cue": "asset_qld",
+    "sha256": "41ce8fefe90f08a95f59a49ef1231f9b3ede5fadb222f5c278cdaf954b45de01"
+  },
+  {
+    "file": "04-asset_cash.png",
+    "frame": 670,
+    "cue": "asset_cash",
+    "sha256": "13c87b403ad9d69227f2a27d3a1345774a804621841ca14e461d0cf64806eff6"
+  },
+  {
+    "file": "05-year_basis.png",
+    "frame": 811,
+    "cue": "year_basis",
+    "sha256": "02e292e19fedd5328fa5ddc446e9e77d2e461f1048a758e917e9293557632f49"
+  },
+  {
+    "file": "06-ratio_up_target.png",
+    "frame": 1317,
+    "cue": "ratio_up_target",
+    "sha256": "68a743d14e0fdca477b9e85ee03b49bd745bbd3cfbb323d978deb0e24fbf7ea2"
+  },
+  {
+    "file": "07-ratio_up_flow.png",
+    "frame": 1517,
+    "cue": "ratio_up_flow",
+    "sha256": "97b94cf2ac0eca6eed970409da30797ee80792e209922fac9468658998b983df"
+  },
+  {
+    "file": "08-ratio_down_target.png",
+    "frame": 1918,
+    "cue": "ratio_down_target",
+    "sha256": "0d4bf1c361e3863d1391931c969ccdef3336102a6144514162cf6fadc26ff7c3"
+  },
+  {
+    "file": "09-ratio_down_flow.png",
+    "frame": 2110,
+    "cue": "ratio_down_flow",
+    "sha256": "75286f6c6cb4e9dc2c1031ed2659eb0ced05a4dd77a427ed51088addad1049ff"
+  },
+  {
+    "file": "10-smart_up_market.png",
+    "frame": 2689,
+    "cue": "smart_up_market",
+    "sha256": "d0bc2b86faabaed40bc80d2ac04798ebd66ec018e53f5619712789adac4a669a"
+  },
+  {
+    "file": "11-smart_profit.png",
+    "frame": 2800,
+    "cue": "smart_profit",
+    "sha256": "6d20bc00c1308c0f33c301b858bc9a40b459bd7750769543a0d6587fb137f2da"
+  },
+  {
+    "file": "12-smart_up_flow.png",
+    "frame": 2937,
+    "cue": "smart_up_flow",
+    "sha256": "d9eae07c81aa2c0144974a8abc061547cecbf569915ca72cfaa054e130ada703"
+  },
+  {
+    "file": "13-smart_down_market.png",
+    "frame": 3343,
+    "cue": "smart_down_market",
+    "sha256": "be2481e4ce232a4ce58c5cdbbd2e5af94569276f409590fbf06aad8ed475b0c2"
+  },
+  {
+    "file": "14-smart_down_flow.png",
+    "frame": 3549,
+    "cue": "smart_down_flow",
+    "sha256": "5158717cbeb499bd62f493e28fa3e330f226146a9b92e23b140ee100aae6825e"
+  },
+  {
+    "file": "15-defense_title.png",
+    "frame": 4089,
+    "cue": "defense_title",
+    "sha256": "6f09fc3f08bd040f72abfff43ec11cad449e63db99fad2928d536bb65adb535f"
+  },
+  {
+    "file": "16-recall_up.png",
+    "frame": 4345,
+    "cue": "recall_up",
+    "sha256": "d4ec2036d3b38fccd5e51c937a86ec5433495434d2144278b940b8741d702076"
+  },
+  {
+    "file": "17-defense_decide.png",
+    "frame": 4698,
+    "cue": "defense_decide",
+    "sha256": "b2ff9fa726131e29e8c672ae3df7d1c4c64ce811ce507579c28153c8c55e8c13"
+  },
+  {
+    "file": "18-defense_flow.png",
+    "frame": 5073,
+    "cue": "defense_flow",
+    "sha256": "ca188aaa6161f7ab6453cc7a8fe2eea156ca6c06d4722b52bb5068539c3c64fb"
+  },
+  {
+    "file": "19-defense_result.png",
+    "frame": 5284,
+    "cue": "defense_result",
+    "sha256": "177d23d269f7995a6faaad769b7ccaad958d533c7e2defefbd2cbb88ec5ecc89"
+  },
+  {
+    "file": "20-chapter_active.png",
+    "frame": 5500,
+    "cue": "chapter_active",
+    "sha256": "32b667105d9ce11bae3611d124fefa6efeff865105cf73b3ea1f52bf662a4f35"
+  },
+  {
+    "file": "21-recall_down.png",
+    "frame": 5722,
+    "cue": "recall_down",
+    "sha256": "e82e9672c3756a315aebde364e752c72a5d02c8418c87e678c3a8b742407fb69"
+  },
+  {
+    "file": "22-active_decide.png",
+    "frame": 6082,
+    "cue": "active_decide",
+    "sha256": "6b4ca488da9eb890bea41c44d322ea74666e736f0c04a181f359ba27ee0e0a4c"
+  },
+  {
+    "file": "23-active_flow.png",
+    "frame": 6414,
+    "cue": "active_flow",
+    "sha256": "6a3b42357bb69a2d16d916fce8ea2ad1bf37316fcc011714f1e913d06e064d5e"
+  },
+  {
+    "file": "24-active_result.png",
+    "frame": 6596,
+    "cue": "active_result",
+    "sha256": "eefa1703a33aba06c6fc4c4431ac348357549a813144b023b8b185d9349360d8"
+  },
+  {
+    "file": "25-cash77.png",
+    "frame": 6944,
+    "cue": "cash77",
+    "sha256": "88ecf6ceae3b081d93eaca4d742f415eda231a64be2f3d4d0efd29c0d5f5afc3"
+  },
+  {
+    "file": "26-summary.png",
+    "frame": 7447,
+    "cue": "summary",
+    "sha256": "f0bc85bf459bf84b27c16ca75ac0d000fdd3a1dc3cb309a9833647c70407494a"
+  },
+  {
+    "file": "27-opening_question.png",
+    "frame": 274,
+    "cue": "opening_question",
+    "sha256": "7c9d0a42e8cb81a6e4fd69fcff82f253687e6221db3448986d1a6b1f10722d0c"
+  },
+  {
+    "file": "28-chapter_ratio.png",
+    "frame": 970,
+    "cue": "chapter_ratio",
+    "sha256": "d9ead1d36ca8f8c70ee8547ab2794527585d7041b6f2508ef7a84c64e0bee49e"
+  },
+  {
+    "file": "29-chapter_smart.png",
+    "frame": 2338,
+    "cue": "chapter_smart",
+    "sha256": "197ca1bc391ac69275c2e0715ac72c1579b3697908610e7381960ab660987ebe"
+  },
+  {
+    "file": "30-chapter_defense.png",
+    "frame": 3781,
+    "cue": "chapter_defense",
+    "sha256": "64ae5c8c06ef1d8b8da6befa62c3a39960e297de707b3469eae41dd93090502a"
+  },
+  {
+    "file": "31-smart_down_d.png",
+    "frame": 3424,
+    "cue": "smart_down_d",
+    "sha256": "faed2cb9d5ecb26b17d25371f5cecb829fcd885150e31b4fa69759a63608a645"
+  },
+  {
+    "file": "32-ratio_up_end.png",
+    "frame": 1609,
+    "cue": "ratio_up_end",
+    "sha256": "b3f19a4ab4f11cc09461466ab55a99949803dd510ef21b24607fb24d971eb243"
+  },
+  {
+    "file": "33-smart_up_end.png",
+    "frame": 3037,
+    "cue": "smart_up_end",
+    "sha256": "765658cfca45821c3138c72e7229310af2838a2e6942dad542d8a2b359270234"
+  }
+]
