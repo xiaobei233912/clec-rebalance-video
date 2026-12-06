@@ -1,11 +1,12 @@
-"""Editorial timing in beats. numbers.py resolves every example into the canonical JSON."""
+"""Compile the viewer's questions, worked examples and reading holds into the film timeline."""
 import math
 import runpy
 from pathlib import Path
 
 FPS = 30
-FADE = 12
-CHAPTERS = ("开场", "三种资产", "全组合比例再平衡", "聪明再平衡", "弹性 1.0 / 防守型", "弹性 2.0 / 积极型", "四种方法，四选一")
+FADE = 8
+DETAIL_DELAY = 8
+CHAPTERS = ("开场", "三种资产", "全组合比例再平衡", "聪明再平衡", "弹性 1.0 / 防守型", "弹性 2.0 / 积极型", "按调仓目标选四种方法")
 RECTS = {
     "full": [(0, 0, 540, 960)],
     "single": [(0, 176, 540, 375)],
@@ -14,152 +15,162 @@ RECTS = {
              (29, 520, 220, 160), (255, 520, 220, 160)],
 }
 
-SUMMARY = ("恢复 70/30 比例", "涨转利润，跌补定额", "现金不足，QQQ 补", "现金够，利润转 QQQ")
+
+def layout_for(keys):
+    if keys == ["opening_full"]:
+        return "full"
+    return {1: "single", 2: "split", 4: "grid"}[len(keys)]
 
 
-def letter_count(text):
-    """Count Han characters, Latin letters, digits, punctuation and signs; ignore whitespace."""
-    return sum(not c.isspace() for c in text)
-
-
-def prepare_reading(cues, visuals, data):
-    """Compile reading events and allocate frames before placing motion inside each cue."""
-    scenarios = data["scenarios"]
-    branch_keys = {"defense_decide", "defense_flow", "defense_result", "defense_idea", "defense_risk",
-                   "active_decide", "active_flow", "active_result", "active_risk"}
+def prepare_reading(cues):
+    """Budget fully opaque reading time; counting the joined text matches the overlay audit."""
     previous = []
-    for c, visual in zip(cues, visuals):
-        verdicts = []
-        if c["id"] in branch_keys:
-            for key in visual[0]:
-                p = scenarios[key]
-                if p["method"] == 3:
-                    rule = p["formula"]
-                    passed = p["before"]["cash"] - p["transfer"]["amount"] >= p["h"]
-                else:
-                    passed = p["before"]["cash"] >= p["h"]
-                    rule = f"{p['before']['cash']:g} {'≥' if passed else '<'} {p['h']:g}"
-                verdicts.append({"text":rule, "result":passed})
-        if c["id"] == "cash77":
-            for r in data["cash_77"]:
-                rule = (r["expression"] if r["result"] else
-                        r["expression"].split("，")[0] + f" < {data['parameters']['H']:g}")
-                verdicts.append({"label":r["year"], "text":rule, "result":r["result"]})
-        if c["id"] == "profit":
-            c["note"] = "无新增投入时"
-        c["verdicts"] = verdicts
-        c["retained_verdicts"] = bool(verdicts and verdicts == previous)
+    for c in cues:
+        verdicts = c["verdicts"]
+        retained = bool(verdicts and verdicts == previous)
+        c["retained_verdicts"] = retained
         previous = verdicts
-        delayed = bool(c["lines"] and (c["formula"] or (verdicts and not c["retained_verdicts"])))
-        c["reveal_delay_frames"] = 21 if delayed else 0
-        items = [*c["lines"], c["formula"], c.get("note", "")]
-        if not c["retained_verdicts"]:
-            items += [v.get("label","") + v["text"] + ("✓" if v["result"] else "×") for v in verdicts]
-        if c["id"] == "summary":
-            cash_panel = data["style_frames_v2"]["05"]["panels"][3]
-            c["cash_reference_label"] = f"{cash_panel['balances']['cash']:g}\nH {cash_panel['h']:g}"
-            items += list(SUMMARY)
-            items.append(c["cash_reference_label"])
-        count = sum(letter_count(s) for s in items)
+        detail = bool(c["formula"] or (verdicts and not retained))
+        items = [*c["lines"], c["formula"]]
+        if not retained:
+            items.extend(v.get("label", "") + v["text"] for v in verdicts)
+        items.extend(c.get("panel_status", []))
+        items.extend(c.get("summary_cards", []))
+        items.append(c.get("cash_reference_label", ""))
+        count = sum(not char.isspace() for item in items for char in item)
         c["new_characters"] = count
-        c["required_seconds"] = round(max(2., count * .22), 2) if count else 0.
-        fade_out = FPS if c["id"] == "summary" else 0
-        # Conservative: even the full simultaneous character load must fit
-        # after the final new layer has reached full opacity.
-        c["reading_min_frames"] = (math.ceil(c["required_seconds"] * FPS - 1e-8)
-                                   + c["reveal_delay_frames"] + FADE + fade_out if count else 0)
+        c["reveal_delay_frames"] = DETAIL_DELAY if detail and c["lines"] else 0
+        floor = 6.0 if c["layout"] in ("grid", "split") else 3.0
+        required = max(floor, count * .30 + (1.2 if detail else 0)) if count else 0.
+        c["required_seconds"] = round(required, 2)
+        tail = FPS if c["id"] == "summary" else 0
+        c["reading_min_frames"] = (math.ceil(required * FPS - 1e-8)
+                                   + c["reveal_delay_frames"] + FADE + tail if count else 0)
 
 
 def build(data, cash_example, music):
     sc, par = data["scenarios"], data["parameters"]
-    bpm = data["bpm"]
-    beat = lambda n: round(n * 60 * FPS / bpm)
-    fmt = lambda v: f"{v:g}"
-    d, h = fmt(par["D"]), fmt(par["H"])
-    d_formula = f"D = A₀ × 2% = {d} 万"
-    r, s = fmt(100 * par["r"]), fmt(sc["smart_up"]["transfer"]["amount"])
-    profit = fmt(sc["smart_up"]["qld_profit"])
-    s_formula = f"S = {r}% × {profit} = {s} 万"
     rup, rdn = sc["ratio_up"], sc["ratio_down"]
-    up_sale, down_buy = fmt(rup["transfer"]["amount"]), fmt(rdn["transfer"]["amount"])
-    targets = [f"{fmt(p['total'])} × 70% = {fmt(p['after']['QQQ'])}" for p in (rup, rdn)]
-    vis = []
-    events = []
-    cues = []
-    chapters = [beat(n) for n in (0, 17, 77, 133, 203, 266, 322, 343)]
+    up = sc["smart_up"]
+    weight = round(par["qqq_target_weight"] * 100)
+    share = f"{weight}/{100-weight}"
+    rate = round(100 * par["r"])
+    gain = up["qld_profit"]
+    sale = up["transfer"]["amount"]
+    dose, floor = par["D"], par["H"]
+    vis, events, cues = [], [], []
 
-    def add(b, name, keys, mode, lines="", formula="", heading="", p0=0, p1=None, frame=None):
-        start = beat(b) if frame is None else frame
-        chapter = max(i for i, f in enumerate(chapters[:-1]) if f <= start)
-        cues.append(dict(id=name, chapter=chapter, start=start, heading=heading or CHAPTERS[chapter],
-                         lines=lines.split("|") if lines else [], formula=formula))
-        vis.append((keys.split(), mode, p0, p1 if p1 is not None else p0))
+    def add(chapter, name, keys, mode, lines="", formula="", heading="", p0=0, p1=None,
+            verdicts=(), panel_status=()):
+        keys = keys.split()
+        cue = dict(id=name, chapter=chapter, heading=heading or CHAPTERS[chapter],
+                   layout=layout_for(keys), lines=lines.split("|") if lines else [],
+                   formula=formula, verdicts=list(verdicts))
+        if panel_status:
+            cue["panel_status"] = list(panel_status)
+        cues.append(cue)
+        vis.append((keys, mode, p0, p0 if p1 is None else p1))
+        return cue
 
-    add(0, "drop", "opening_full", "sweep", p0=0,p1=.24)
-    add(4, "opening_title", "opening_full", "sweep", "同样的三种资产|不同的调仓规则", heading="四种再平衡方式", p0=.24,p1=1)
-    add(17, "asset_qqq", "setup_QQQ", "rack", "追踪纳斯达克 100 指数", heading="QQQ")
-    add(24, "asset_qld", "setup_QLD", "rack", "追求指数每日两倍的杠杆基金|长期收益未必为两倍", heading="QLD")
-    add(32, "asset_cash", "setup_cash", "rack", "现金及类现金防守部位", heading="现金")
-    add(38, "year_basis", "setup_front", "rack", "每年检查一次|涨跌只看 QQQ 全年表现", heading="怎样判断涨跌")
-    add(45, "profit", "setup_P", "hold", "只算 QLD 本年利润", "P = 年末 QLD − 年初 QLD", "本年利润")
-    add(53, "initial", "setup_D", "hold", "初始资产基准固定", f"A₀ = {par['A0']} 万", "固定补入额")
-    add(61, "dose", "setup_D", "hold", "下跌补固定额", d_formula, "固定补入额")
-    add(67, "reserve", "setup_H", "hold", "十五年生活费", f"H = 15 × {par['E']} = {h} 万", "现金参考线")
-    add(73, "choice", "setup", "hold", "四种方法，四选一", heading="选择一种方法")
-    add(77, "ratio_title", "ratio_up_market", "hold", "各年示例独立", "QQQ / 现金 = 70 / 30")
-    add(84, "ratio_up_market", "ratio_up", "market", "上涨后 QQQ 占比提高", f"年末 T = {fmt(rup['before']['QQQ'])} + {fmt(rup['before']['cash'])} = {fmt(rup['total'])}")
-    add(91, "ratio_up_target", "ratio_up", "before", "亮层超出目标", targets[0])
-    add(98, "ratio_up_flow", "ratio_up", "flow", f"卖出 {up_sale} 万 QQQ|转入现金")
-    add(105, "ratio_up_end", "ratio_up", "after", "恢复目标比例", f"QQQ {fmt(rup['after']['QQQ'])}  /  现金 {fmt(rup['after']['cash'])}")
-    add(110, "ratio_down_market", "ratio_down", "market", "换看下跌年", f"年末 T = {fmt(rdn['before']['QQQ'])} + {fmt(rdn['before']['cash'])} = {fmt(rdn['total'])}")
-    add(116, "ratio_down_target", "ratio_down", "before", "虚线标出缺口", targets[1])
-    add(122, "ratio_down_flow", "ratio_down", "flow", f"从现金拨出 {down_buy} 万|买入 QQQ")
-    add(128, "ratio_idea", "ratio_down", "after", "偏离多少，就调回多少")
-    add(133, "smart_title", "smart_up_market", "hold", "QQQ 不动|只调 QLD 和现金")
-    add(141, "smart_up_market", "smart_up", "market", "上涨年，先计算本年利润", f"P = {fmt(sc['smart_up']['before']['QLD'])} − {fmt(sc['smart_up']['opening']['QLD'])} = {profit} 万")
-    add(150, "smart_profit", "smart_up", "before", "顶部亮层是本年利润")
-    add(158, "smart_s", "smart_up", "before", "只转出利润的三成", s_formula)
-    add(166, "smart_up_flow", "smart_up", "flow", "从 QLD 利润转入现金", f"S = {s} 万")
-    add(174, "smart_up_end", "smart_up", "after", "其余利润留存", f"QLD {fmt(sc['smart_up']['after']['QLD'])}  /  现金 {fmt(sc['smart_up']['after']['cash'])}")
-    add(181, "smart_down_market", "smart_down", "market", "另看一个下跌年")
-    add(187, "smart_down_d", "smart_down", "before", "改用固定补入额", d_formula)
-    add(193, "smart_down_flow", "smart_down", "flow", "用现金补入 QLD", f"D = {d} 万")
-    add(199, "smart_idea", "smart_down", "after", "涨转利润，跌补定额")
-    add(203, "defense_title", "defense_high defense_low", "before", "下跌年，先检查现金储备")
-    add(209, "recall_up", "smart_up", "recall", "上涨年同方法 2", heading="上涨年回顾")
-    add(0, "defense_test", "defense_high defense_low", "before", "补入后，现金还够吗？", "C − D ≥ H ?", frame=beat(209)+90)
-    add(222, "defense_inputs", "defense_high defense_low", "before", "C 是调仓前的现金余额", f"D = {d} 万   H = {h} 万")
-    add(229, "defense_decide", "defense_high defense_low", "before", "补入后比较")
-    add(237, "defense_flow", "defense_high defense_low", "flow", "现金足够就用现金|不足则由 QQQ 出资")
-    add(246, "defense_result", "defense_high defense_low", "after", "两种情形都补入 QLD", f"D = {d} 万")
-    add(254, "defense_idea", "defense_high defense_low", "afterhold", "现金不足时，守住现金储备")
-    add(261, "defense_risk", "defense_high defense_low", "afterhold", "QQQ 转 QLD，|这部分的股票敞口增加")
-    add(266, "active_title", "active_high active_low", "before", "上涨年，先检查现金余额")
-    add(272, "recall_down", "defense_high defense_low", "recall", "下跌年同方法 3", heading="下跌年回顾")
-    add(0, "active_test", "active_high active_low", "before", "现金已经达到参考线吗？", "C ≥ H ?", frame=beat(272)+90)
-    add(283, "active_decide", "active_high active_low", "before", "比较当前现金", f"H = {h} 万")
-    add(291, "active_flow", "active_high active_low", "flow", "已达标，利润转 QQQ|未达标，利润转现金", f"S = {s} 万")
-    add(300, "active_result", "active_high active_low", "after", "相同转出额，不同去向")
-    add(305, "active_risk", "active_high active_low", "afterhold", "积极型不保证收益更高")
-    add(310, "cash77", "cash77", "hold", heading=f"同样是 {cash_example} 万现金")
-    add(322, "summary", "summary1 summary2 summary3 summary4", "sweep", p0=0,p1=1)
+    add(0, "drop", "opening_full", "sweep", p1=.15)
+    add(0, "opening_title", "opening_full", "sweep", "QQQ、QLD 和现金|四种方法，哪种适合你？",
+        heading="涨跌过后，年底怎么调仓？", p0=.15, p1=1)
+    add(1, "asset_qqq", "setup_QQQ", "rack", "跟踪纳斯达克 100 指数", heading="QQQ · 核心指数仓")
+    add(1, "asset_qld", "setup_QLD", "rack", "追求指数单日涨跌的两倍", heading="QLD · 两倍杠杆仓")
+    add(1, "asset_cash", "setup_cash", "rack", "留作生活费，也能用来补仓", heading="现金 · 防守仓")
+    add(1, "year_basis", "setup_front", "rack", "每年年底检查一次|涨跌看 QQQ 全年表现", heading="什么时候调仓？")
 
-    prepare_reading(cues, vis, data)
-    durations = [b-a["start"] for a,b in zip(cues, [c["start"] for c in cues[1:]]+[chapters[-1]])]
-    holds = [c["reading_min_frames"] + (2 if c["new_characters"] else 0) for c in cues]
-    durations = [max(base, hold) for base, hold in zip(durations, holds)]
-    profit_index = next(i for i, c in enumerate(cues) if c["id"] == "smart_profit")
-    assert cues[profit_index + 1]["id"] == "smart_s"
-    # Preserve the combined slot. Use just the one-line hold on the glowing layer
-    # and let the subsequent calculation use every released frame.
-    durations[profit_index + 1] += durations[profit_index] - holds[profit_index]
-    durations[profit_index] = holds[profit_index]
+    add(2, "ratio_title", "ratio_up_market", "hold", f"先看只持有 QQQ 和现金的组合|年底调回 {weight}% 和 {100-weight}%")
+    add(2, "ratio_up_market", "ratio_up", "market", "QQQ 上涨，占比越过目标")
+    for market, case in (("up", rup), ("down", rdn)):
+        key = f"ratio_{market}"
+        if market == "down":
+            add(2, "ratio_down_market", key, "market", "换个下跌年，QQQ 低于目标")
+        add(2, key + "_target", key, "before", "按年末总额重算 QQQ 目标",
+            f"{case['total']:g}万 × {weight}% = {case['after']['QQQ']:g}万")
+        transfer = case["transfer"]["amount"]
+        move = f"卖出 {transfer:g}万 QQQ，转入现金" if market == "up" else f"用 {transfer:g}万现金买 QQQ"
+        add(2, key + "_flow", key, "flow", move)
+        if market == "up":
+            add(2, "ratio_up_end", key, "after", f"调仓后回到 {share}")
+        else:
+            add(2, "ratio_idea", key, "after", "涨卖跌买，把比例调回来")
+
+    add(3, "smart_title", "smart_up_market", "hold", "这次持有三种资产|QQQ 不动，只调 QLD 和现金")
+    add(3, "smart_up_market", "smart_up", "market", "先算 QLD 利润，本例年内未买卖",
+        f"年末 {up['before']['QLD']:g}万 − 年初 {up['opening']['QLD']:g}万 = {gain:g}万")
+    add(3, "smart_profit", "smart_up", "before", f"抽走 {rate}% 利润，转出 {sale:g}万")
+    add(3, "smart_up_flow", "smart_up", "flow", f"从 QLD 转 {sale:g}万到现金")
+    add(3, "smart_up_end", "smart_up", "after", "剩下的利润留在 QLD")
+    add(3, "smart_down_market", "smart_down", "market", "下跌年改按初始资产补仓",
+        f"固定补仓 = 初始 {par['A0']:g}万 × {par['top_up_pct']:g}% = {dose:g}万")
+    add(3, "smart_down_d", "smart_down", "before", f"从现金预留 {dose:g}万")
+    add(3, "smart_down_flow", "smart_down", "flow", f"用这 {dose:g}万买入 QLD")
+    add(3, "smart_idea", "smart_down", "after", "上涨按利润，跌时补定额")
+
+    defense = "defense_high defense_low"
+    active = "active_high active_low"
+
+    def branch_labels(keys):
+        rows = []
+        overview = []
+        for key in keys.split():
+            case = sc[key]
+            cash = case["before"]["cash"]
+            after_dose = case["method"] == 3
+            tx = case["transfer"]
+            available = cash - tx["amount"] if after_dose else cash
+            passed = available >= case["h"]
+            if after_dose:
+                outcome = "现金补 QLD" if tx["source"] == "cash" else f"卖 {tx['source']} 补 QLD"
+                basis = f"试扣余 {available:g}万"
+            else:
+                outcome = "利润存现金" if tx["destination"] == "cash" else f"利润买 {tx['destination']}"
+                basis = f"{available:g}万"
+            rows.append(dict(result=passed, text=f"{basis} {'≥' if passed else '<'} {floor:g}万 → {outcome}"))
+            status = ("够用" if after_dose else "达标") if passed else "不足"
+            overview.append(f"{status} → {outcome}")
+        return rows, overview
+
+    dv, defense_overview = branch_labels(defense)
+    av, active_overview = branch_labels(active)
+    add(4, "defense_title", defense, "before", "方法 2 加上生活费底线",
+        f"每年 {par['E']:g}万 × {par['reserve_years']} 年 = {floor:g}万", panel_status=defense_overview)
+    add(4, "recall_up", "smart_up", "recall", f"上涨仍抽 {rate}% 的 QLD 利润存现金", heading="上涨怎么调？")
+    add(4, "defense_decide", defense, "before", f"若拿出 {dose:g}万，现金还够 {floor:g}万吗？", verdicts=dv)
+    add(4, "defense_flow", defense, "flow", f"两组都买 {dose:g}万 QLD", verdicts=dv)
+    add(4, "defense_result", defense, "after", "卖 QQQ 换 QLD 会增加杠杆敞口", verdicts=dv)
+    add(5, "active_title", active, "before", f"现金够 {floor:g}万，利润改买 QQQ", panel_status=active_overview)
+    add(5, "recall_down", defense, "recall", f"下跌仍先试扣 {dose:g}万",
+        heading="下跌怎么调？", panel_status=defense_overview)
+    add(5, "active_decide", active, "before", f"当前现金够 {floor:g}万底线吗？", verdicts=av)
+    add(5, "active_flow", active, "flow", f"同样抽出 {sale:g}万利润，去向不同", verdicts=av)
+    add(5, "active_result", active, "after", "利润买股票，也会承担更多波动", verdicts=av)
+
+    ex_up, ex_down = data["cash_77"]
+    compare = [dict(label=ex_up["year"], result=ex_up["result"],
+                    text=f"{cash_example:g}万 ≥ {floor:g}万 → 利润买 QQQ"),
+               dict(label=ex_down["year"], result=ex_down["result"],
+                    text=f"试扣 {dose:g}万余 {cash_example-dose:g}万 < {floor:g}万 → 卖 QQQ 补 QLD")]
+    add(5, "cash77", "cash77", "hold", heading=f"同样是 {cash_example:g}万现金", verdicts=compare)
+    summary = add(6, "summary", "summary1 summary2 summary3 summary4", "sweep",
+                  heading="你更看重什么？", p1=1)
+    summary["summary_cards"] = [
+        f"想守比例\n调回 {share}", "想保留核心\nQQQ 不动",
+        "想守生活费\n不足时卖 QQQ", "想增加股票\n现金够再买 QQQ",
+    ]
+    panel = data["style_frames_v2"]["05"]["panels"][3]
+    summary["cash_reference_label"] = f"现金 {panel['balances']['cash']:g}万\n底线 {panel['h']:g}万"
+
+    prepare_reading(cues)
+    # Include two quiet frames beyond each measured hold. The editor distributes unused
+    # score time across the reading cues, keeping the opening question on the second pulse.
     elapsed = 0
-    for cue, duration in zip(cues, durations):
+    for cue in cues:
         cue["start"] = elapsed
-        elapsed += duration
+        elapsed += round(.8 * FPS) if cue["id"] == "drop" else cue["reading_min_frames"] + 2
     timing = runpy.run_path(str(Path(__file__).with_name("music_timing.py")))
-    elapsed, opening_action, original, structure = timing["fit"](cues, vis, elapsed, music, FPS)
+    elapsed, opening_action, original, structure, music = timing["fit"](cues, vis, elapsed, music, FPS)
     chapters = [next(c["start"] for c in cues if c["chapter"]==i) for i in range(len(CHAPTERS))] + [elapsed]
     for i,(cue, (keys, mode, p0, p1)) in enumerate(zip(cues,vis)):
         start=cue["start"]
@@ -198,8 +209,6 @@ def build(data, cash_example, music):
         else:
             part(start,end,"",p0,p1)
         cue["segments"]=segments
-        cue["layout"]=("full" if keys==["opening_full"] else "grid" if len(keys)==4 else
-                       "split" if len(keys)==2 else "single")
         if cue["id"] in ("defense_decide","active_decide","cash77"):
             events.append(("判断揭晓",start+cue["reveal_delay_frames"]+1,cue["id"]))
         if cue["id"]=="opening_title":
@@ -213,16 +222,15 @@ def build(data, cash_example, music):
     for row in rows:
         if row["cue"] in structure and row["kind"] in ("章节入点", "转场"):
             row["section_reference"] = structure[row["cue"]]
-        if row["kind"]=="判断揭晓":
-            row["original_frame"] += byid[row["cue"]]["reveal_delay_frames"]
-        if row["kind"]=="片头标题入点":
-            row["original_frame"] += 1
-    assert len(rows)==26
-    assert sum(bool(c["new_characters"]) for c in cues)==47
+        row["original_frame"] += row["frame"] - byid[row["cue"]]["start"]
+    assert len({c["id"] for c in cues}) == len(cues)
+    assert cues[1]["start"] + FADE < 3 * FPS
+    assert all(c["end"] - c["start"] >= c["reading_min_frames"] for c in cues)
     beats=[round(t*FPS) for t in music["beat_times"] if round(t*FPS)<elapsed]
     return dict(fps=FPS,total_frames=chapters[-1],cash_reference_example=cash_example,
                 chapter_names=list(CHAPTERS),chapter_starts=chapters,
                 rects={k:[list(r) for r in rs] for k,rs in RECTS.items()},fade_frames=FADE,
                 opening_action_frame=opening_action, music=dict(analysis="assets/music/analysis.json",
-                duration=music["duration"],section_times=music["section_times"],beat_times=music["beat_times"]),
+                duration=music["duration"],section_times=music["section_times"],beat_times=music["beat_times"],
+                repeat_count=music["repeat_count"]),
                 beats=beats,cues=cues,events=rows)

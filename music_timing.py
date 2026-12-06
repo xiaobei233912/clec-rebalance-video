@@ -1,23 +1,48 @@
-"""Fit approved cue lengths to beats measured on the edited music master."""
+"""Fit fully readable cue lengths to beats measured on the stereo review score."""
 import csv
+import math
+import runpy
 from pathlib import Path
-from statistics import median
 
 
-def fit(cues, visuals, duration, music, fps):
+class NoReadableCut(ValueError):
+    """The score needs more beats to satisfy the caption and cut constraints."""
+
+
+def fit(cues, visuals, duration, measured, fps):
+    extend = runpy.run_path(str(Path(__file__).with_name("score_loop.py")))["extend_score"]
+    phrase = measured["repeat"]
+    length = phrase["source_out_seconds"] - phrase["source_in_seconds"]
+    repeats = max(0, math.ceil((duration / fps - measured["duration"]) / length))
+    while True:
+        score = extend(measured, repeats)
+        try:
+            return (*fit_score(cues, visuals, duration, score, fps), score)
+        except NoReadableCut:
+            repeats += 1
+
+
+def fit_score(cues, visuals, duration, music, fps):
     beats = music["beat_times"]
     total = round(music["duration"] * fps)
-    assert 0 < total <= 260 * fps and beats == sorted(set(beats))
+    assert total > 0 and beats == sorted(set(beats)) and len(beats) >= 2
     assert all(0 <= t < music["duration"] for t in beats)
     beat_frames = {round(t * fps) for t in beats}
     first = round(beats[0] * fps)
     assert first < cues[1]["start"], "Opening action would start after the title"
 
-    original = [c["start"] for c in cues] + [duration]
+    # Spread any remaining score time over the reading cues. The short cold open
+    # stays at its intended length even if the final music phrase was extended.
+    opening_end = cues[1]["start"]
+    stretch = (total - opening_end) / (duration - opening_end)
+    original = [0] + [round(opening_end + (c["start"] - opening_end) * stretch)
+                      for c in cues[1:]] + [total]
     targets = []
     # A nearby novelty boundary can move a chapter by at most 1.5 beats.
     # Snap to its neighbouring measured pulse, not to a bare segment time.
-    typical_beat = median(b-a for a,b in zip(beats,beats[1:]))
+    intervals = sorted(b - a for a, b in zip(beats, beats[1:]))
+    middle = len(intervals) // 2
+    typical_beat = (intervals[(len(intervals) - 1) // 2] + intervals[middle]) / 2
     structure = {}
     preferred = {}
     # Non-zero text alpha first appears one frame into the typography dissolve.
@@ -41,8 +66,6 @@ def fit(cues, visuals, duration, music, fps):
 
     # Prefix-min dynamic programming: for each possible cut time, keep the
     # cheapest earlier path that leaves its preceding cue fully readable.
-    # The reference edit is the accepted R3 cut. The exact three-second
-    # recaps and the short isolated profit close-up keep their approved lengths.
     minimum = [max(1, c["reading_min_frames"] + (2 if c["new_characters"] else 0)) for c in cues]
     minimum[0] = max(1, first + 15)
     lower = 0
@@ -59,33 +82,26 @@ def fit(cues, visuals, duration, music, fps):
             candidates = range(lower, upper+1)
         else:
             candidates = sorted(f-offset for f in beat_frames if lower <= f-offset <= upper)
-        fixed = cues[i-1]["id"] in ("smart_profit", "recall_up", "recall_down")
         old = sorted(old_costs)
         pos = 0
         best_cost = float("inf")
         best_time = None
         costs, links = {}, {}
         for t in candidates:
-            if fixed:
-                best_time = t - (original[i]-original[i-1])
-                if best_time not in old_costs:
-                    continue
-                best_cost = old_costs[best_time]
-            else:
-                while pos < len(old) and old[pos] <= t-minimum[i-1]:
-                    prev = old[pos]
-                    if old_costs[prev] < best_cost:
-                        best_cost, best_time = old_costs[prev], prev
-                    pos += 1
-                if best_time is None:
-                    continue
+            while pos < len(old) and old[pos] <= t-minimum[i-1]:
+                prev = old[pos]
+                if old_costs[prev] < best_cost:
+                    best_cost, best_time = old_costs[prev], prev
+                pos += 1
+            if best_time is None:
+                continue
             penalty = (t-original[i])**2 * (6 if offset is not None else 1)
             if i in preferred:
                 penalty += 36*(t-preferred[i])**2
             costs[t] = best_cost + penalty
             links[t] = best_time
         if not costs:
-            raise ValueError(f"No readable cut fitting measured beats at cue boundary {i}")
+            raise NoReadableCut(f"No readable cut fitting measured beats at cue boundary {i}")
         old_costs = costs
         parents.append(links)
     t = total

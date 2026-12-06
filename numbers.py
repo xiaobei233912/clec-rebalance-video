@@ -24,8 +24,11 @@ def percent(value, rate):
 
 A0 = amount(200)
 E = amount(5)
-H = 15 * E
-D = percent(A0, 2)
+RESERVE_YEARS = 15
+TOP_UP_PCT = 2
+OPENING_QLD = amount(40)
+H = RESERVE_YEARS * E
+D = percent(A0, TOP_UP_PCT)
 R = 30
 QQQ_WEIGHT = 70
 CASH_EXAMPLE = amount(77)
@@ -130,13 +133,13 @@ def ratio_cases():
         excess = before["QQQ"] - target
         move = (Transfer("QQQ", "现金", excess) if excess > 0
                 else Transfer("现金", "QQQ", -excess))
-        formula = f"T = {num(total)}，目标 {num(target)} / {num(cash_target)}"
+        formula = f"年末共 {num(total)} 万，目标 QQQ {num(target)} 万、现金 {num(cash_target)} 万"
         rows.append(checked_case(name, 1, pct, before, formula, move, move_ref, expected))
     return rows
 
 
 def strategy_cases():
-    opening = balances(100, 60, qld=40)
+    opening = balances(100, 60, qld=num(OPENING_QLD))
     rows = []
     # 年末 QLD 是题设行情输入，不从 QQQ 全年涨跌推算。
     for method, pct, end_qld, cash, src_ref, dst_ref, after_ref in (
@@ -147,14 +150,15 @@ def strategy_cases():
         (4, 20, 55, 90, "QLD", "QQQ", balances("124.5", 90, qld="50.5")),
         (4, 20, 55, 60, "QLD", "现金", balances(120, "64.5", qld="50.5")),
     ):
-        name = f"{method} · QQQ {pct:+d}% · C={cash}"
+        name = f"{method} · QQQ {pct:+d}% · 现金 {cash} 万"
         end_qqq = year_end_qqq(opening["QQQ"], pct)
         before = {"QQQ": end_qqq, "QLD": amount(end_qld), "现金": amount(cash)}
         check(name + " 调仓前 QQQ", end_qqq, amount(120 if pct > 0 else 80))
         if pct > 0:
             profit, sale = profit_sale(opening["QLD"], before["QLD"])
             check(name + " 利润及转出额", (profit, sale), (amount(15), amount("4.5")))
-            formula = f"P = {end_qld} − 40 = {num(profit)}，S = 30% × {num(profit)} = {num(sale)}"
+            formula = (f"QLD 本年利润 {end_qld} − {num(OPENING_QLD)} = {num(profit)} 万，"
+                       f"抽出 {R}% = {num(sale)} 万")
             dest = "现金"
             if method == 4:
                 dest = up_destination(before["现金"])
@@ -163,7 +167,7 @@ def strategy_cases():
             amount_ref = amount("4.5")
         else:
             source = "现金"
-            formula = f"D = {num(D)}"
+            formula = f"固定补仓 {num(D)} 万"
             if method == 3:
                 source = down_source(before["现金"])
                 remaining = before["现金"] - D
@@ -207,9 +211,9 @@ def report():
              for edge in cash_77()]
     return "\n\n".join([
         "# CLEC 四种再平衡方式 · 数字验算",
-        f"金额单位为万。A0 = {num(A0)}，E = {num(E)}，H = 15 × E = {num(H)}，"
-        f"D = A0 × 2% = {num(D)}，r = {R}%。",
-        "每行是独立场景。方法 1 余额顺序为 QQQ / 现金，其余为 QQQ / QLD / 现金。C 为调仓前现金。",
+        f"金额单位为万。初始资产 {num(A0)}，每年生活费 {num(E)}，{RESERVE_YEARS} 年现金底线 {num(H)}。"
+        f"固定补仓额为初始资产的 {TOP_UP_PCT}%（{num(D)} 万），上涨年抽出 QLD 本年利润的 {R}%。",
+        "每行是独立场景。方法 1 余额顺序为 QQQ / 现金，其余为 QQQ / QLD / 现金。",
         table(("方法与场景", "调仓前", "计算与判断", "操作", "调仓后", "调仓前后总额"), rows),
         "## 现金同为 77 时",
         table(("年度情形", "判断", "结果"), edges),
@@ -240,7 +244,7 @@ def panel(case, numerator, denominator=1):
         return {asset_key(k): wan(v) for k, v in values.items()}
 
     qld = state.get("QLD", 0)
-    qld_principal = min(qld, amount(40)) if case.annual_pct > 0 else qld
+    qld_principal = min(qld, OPENING_QLD) if case.annual_pct > 0 else qld
     return {
         "method": case.method, "annual_pct": case.annual_pct,
         "before": export(case.before), "after": export(case.after),
@@ -264,7 +268,8 @@ def timeline():
     data = {
         "schema_version": 1, "stage": 3, "bpm": 84, "unit": "万",
         "parameters": {"A0": wan(A0), "E": wan(E), "H": wan(H), "D": wan(D),
-                       "r": R / 100, "qqq_target_weight": QQQ_WEIGHT / 100},
+                       "r": R / 100, "qqq_target_weight": QQQ_WEIGHT / 100,
+                       "reserve_years": RESERVE_YEARS, "top_up_pct": TOP_UP_PCT},
         "scenarios": {key: panel(case, 0) for key, case in ordered_cases.items()},
         "cash_77": cash_77(),
         "style_frames": {
@@ -289,7 +294,7 @@ def timeline():
         opening = {"QQQ": wan(case.before["QQQ"] * 100 // (100 + case.annual_pct)),
                    "cash": wan(case.before["现金"])}
         if "QLD" in case.before:
-            opening["QLD"] = wan(amount(40))
+            opening["QLD"] = wan(OPENING_QLD)
         data["scenarios"][key]["opening"] = opening
     timing = runpy.run_path(str(Path(__file__).with_name("film_timing.py")))
     music = json.loads((Path(__file__).parent/"assets/music/analysis.json").read_text(encoding="utf-8"))
@@ -311,7 +316,7 @@ def main():
     args = parser.parse_args()
     if args.write_alignment:
         timing = runpy.run_path(str(Path(__file__).with_name("music_timing.py")))
-        timing["export"](timeline(), Path(__file__).parent/"deliverables/music-review/节拍对齐.csv")
+        timing["export"](timeline(), Path(__file__).parent/"deliverables/readability-v2/节拍对齐.csv")
     elif args.write_timeline:
         data = json.dumps(timeline(), ensure_ascii=False, indent=2, allow_nan=False)
         args.path.write_text(data + "\n", encoding="utf-8")
