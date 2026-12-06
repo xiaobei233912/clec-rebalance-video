@@ -1,0 +1,786 @@
+{
+  "video": "Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 540x960 [SAR 1:1 DAR 9:16], 413 kb/s, 30 fps, 30 tbr, 30k tbn (default)",
+  "audio": "Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 255 kb/s (default)",
+  "chapters": [
+    [
+      "0.000000",
+      "7.666667"
+    ],
+    [
+      "7.666667",
+      "25.400000"
+    ],
+    [
+      "25.400000",
+      "76.666667"
+    ],
+    [
+      "76.666667",
+      "127.566667"
+    ],
+    [
+      "127.566667",
+      "178.000000"
+    ],
+    [
+      "178.000000",
+      "238.666667"
+    ],
+    [
+      "238.666667",
+      "257.333333"
+    ]
+  ],
+  "hold_table": {
+    "rows": 35,
+    "all_passed": true
+  },
+  "music_events": {
+    "events": 26,
+    "sections": [
+      0.0,
+      13.07,
+      60.98,
+      63.31,
+      80.6,
+      87.37,
+      94.59,
+      100.93,
+      124.44,
+      145.64,
+      185.82,
+      208.43,
+      215.93,
+      257.3261458333333
+    ],
+    "max_absolute_frames": 1.5
+  },
+  "samples": [
+    {
+      "frame": 151,
+      "seconds": 5.033,
+      "cue": "opening_title",
+      "panels": [
+        {
+          "key": "opening_full",
+          "progress": 0.8179,
+          "expected_balances": {}
+        }
+      ]
+    },
+    {
+      "frame": 669,
+      "seconds": 22.3,
+      "cue": "year_basis",
+      "panels": [
+        {
+          "key": "setup_front",
+          "progress": 1.0,
+          "expected_balances": {}
+        }
+      ]
+    },
+    {
+      "frame": 1266,
+      "seconds": 42.2,
+      "cue": "ratio_up_target",
+      "panels": [
+        {
+          "key": "ratio_up_grow",
+          "progress": 0.0,
+          "expected_balances": {
+            "QQQ": 91.0,
+            "cash": 30.0
+          }
+        }
+      ]
+    },
+    {
+      "frame": 2110,
+      "seconds": 70.333,
+      "cue": "ratio_down_flow",
+      "panels": [
+        {
+          "key": "ratio_down",
+          "progress": 0.1979,
+          "expected_balances": {
+            "QQQ": 56.8,
+            "cash": 29.2
+          }
+        }
+      ]
+    },
+    {
+      "frame": 3057,
+      "seconds": 101.9,
+      "cue": "smart_up_flow",
+      "panels": [
+        {
+          "key": "smart_up",
+          "progress": 0.787,
+          "expected_balances": {
+            "QQQ": 120.0,
+            "QLD": 51.5,
+            "cash": 63.5
+          }
+        }
+      ]
+    },
+    {
+      "frame": 3672,
+      "seconds": 122.4,
+      "cue": "smart_down_flow",
+      "panels": [
+        {
+          "key": "smart_down",
+          "progress": 0.6251,
+          "expected_balances": {
+            "QQQ": 80.0,
+            "QLD": 27.5,
+            "cash": 57.5
+          }
+        }
+      ]
+    },
+    {
+      "frame": 5043,
+      "seconds": 168.1,
+      "cue": "defense_flow",
+      "panels": [
+        {
+          "key": "defense_high",
+          "progress": 0.3578,
+          "expected_balances": {
+            "QQQ": 80.0,
+            "QLD": 26.4,
+            "cash": 88.6
+          }
+        },
+        {
+          "key": "defense_low",
+          "progress": 0.3578,
+          "expected_balances": {
+            "QQQ": 78.6,
+            "QLD": 26.4,
+            "cash": 60.0
+          }
+        }
+      ]
+    },
+    {
+      "frame": 6445,
+      "seconds": 214.833,
+      "cue": "active_flow",
+      "panels": [
+        {
+          "key": "active_high",
+          "progress": 0.5588,
+          "expected_balances": {
+            "QQQ": 122.5,
+            "QLD": 52.5,
+            "cash": 90.0
+          }
+        },
+        {
+          "key": "active_low",
+          "progress": 0.5588,
+          "expected_balances": {
+            "QQQ": 120.0,
+            "QLD": 52.5,
+            "cash": 62.5
+          }
+        }
+      ]
+    },
+    {
+      "frame": 6970,
+      "seconds": 232.333,
+      "cue": "cash77",
+      "panels": [
+        {
+          "key": "cash77",
+          "progress": 0.0,
+          "expected_balances": {}
+        }
+      ]
+    },
+    {
+      "frame": 7462,
+      "seconds": 248.733,
+      "cue": "summary",
+      "panels": [
+        {
+          "key": "summary1",
+          "progress": 0.6116,
+          "expected_balances": {}
+        },
+        {
+          "key": "summary2",
+          "progress": 0.6116,
+          "expected_balances": {}
+        },
+        {
+          "key": "summary3",
+          "progress": 0.6116,
+          "expected_balances": {}
+        },
+        {
+          "key": "summary4",
+          "progress": 0.6116,
+          "expected_balances": {}
+        }
+      ]
+    }
+  ],
+  "transfers": [
+    {
+      "cue": "ratio_up_flow",
+      "panel": 1,
+      "frames": [
+        1435,
+        1478,
+        1520
+      ],
+      "box": [
+        81,
+        244,
+        464,
+        495
+      ],
+      "changed_fraction": [
+        0.080617,
+        0.075978
+      ]
+    },
+    {
+      "cue": "ratio_down_flow",
+      "panel": 1,
+      "frames": [
+        2091,
+        2125,
+        2159
+      ],
+      "box": [
+        81,
+        244,
+        464,
+        495
+      ],
+      "changed_fraction": [
+        0.069622,
+        0.065732
+      ]
+    },
+    {
+      "cue": "smart_up_flow",
+      "panel": 1,
+      "frames": [
+        3007,
+        3043,
+        3078
+      ],
+      "box": [
+        81,
+        244,
+        464,
+        495
+      ],
+      "changed_fraction": [
+        0.041287,
+        0.041786
+      ]
+    },
+    {
+      "cue": "smart_down_flow",
+      "panel": 1,
+      "frames": [
+        3638,
+        3668,
+        3697
+      ],
+      "box": [
+        81,
+        244,
+        464,
+        495
+      ],
+      "changed_fraction": [
+        0.047049,
+        0.044792
+      ]
+    },
+    {
+      "cue": "defense_flow",
+      "panel": 1,
+      "frames": [
+        4995,
+        5053,
+        5111
+      ],
+      "box": [
+        95,
+        271,
+        450,
+        384
+      ],
+      "changed_fraction": [
+        0.045045,
+        0.042902
+      ]
+    },
+    {
+      "cue": "defense_flow",
+      "panel": 2,
+      "frames": [
+        4995,
+        5053,
+        5111
+      ],
+      "box": [
+        95,
+        530,
+        450,
+        644
+      ],
+      "changed_fraction": [
+        0.045515,
+        0.044379
+      ]
+    },
+    {
+      "cue": "active_flow",
+      "panel": 1,
+      "frames": [
+        6383,
+        6441,
+        6499
+      ],
+      "box": [
+        95,
+        271,
+        450,
+        384
+      ],
+      "changed_fraction": [
+        0.126785,
+        0.132743
+      ]
+    },
+    {
+      "cue": "active_flow",
+      "panel": 2,
+      "frames": [
+        6383,
+        6441,
+        6499
+      ],
+      "box": [
+        95,
+        530,
+        450,
+        644
+      ],
+      "changed_fraction": [
+        0.123598,
+        0.129083
+      ]
+    }
+  ],
+  "subtitles": [
+    {
+      "cue": "opening_title",
+      "frame": 126,
+      "ink_pixels": 5210,
+      "match_within_42": 0.99962,
+      "median_rgb_error": 8.0
+    },
+    {
+      "cue": "asset_qqq",
+      "frame": 285,
+      "ink_pixels": 2853,
+      "match_within_42": 1.0,
+      "median_rgb_error": 3.0
+    },
+    {
+      "cue": "asset_qld",
+      "frame": 397,
+      "ink_pixels": 2945,
+      "match_within_42": 1.0,
+      "median_rgb_error": 3.0
+    },
+    {
+      "cue": "asset_cash",
+      "frame": 513,
+      "ink_pixels": 2395,
+      "match_within_42": 1.0,
+      "median_rgb_error": 3.0
+    },
+    {
+      "cue": "year_basis",
+      "frame": 668,
+      "ink_pixels": 2990,
+      "match_within_42": 1.0,
+      "median_rgb_error": 3.0
+    },
+    {
+      "cue": "ratio_title",
+      "frame": 879,
+      "ink_pixels": 4375,
+      "match_within_42": 1.0,
+      "median_rgb_error": 3.0
+    },
+    {
+      "cue": "ratio_up_market",
+      "frame": 1055,
+      "ink_pixels": 3398,
+      "match_within_42": 1.0,
+      "median_rgb_error": 3.0
+    },
+    {
+      "cue": "ratio_up_target",
+      "frame": 1260,
+      "ink_pixels": 4215,
+      "match_within_42": 1.0,
+      "median_rgb_error": 3.0
+    },
+    {
+      "cue": "ratio_up_flow",
+      "frame": 1478,
+      "ink_pixels": 3406,
+      "match_within_42": 1.0,
+      "median_rgb_error": 3.0
+    },
+    {
+      "cue": "ratio_up_end",
+      "frame": 1601,
+      "ink_pixels": 3233,
+      "match_within_42": 1.0,
+      "median_rgb_error": 3.0
+    },
+    {
+      "cue": "ratio_down_market",
+      "frame": 1718,
+      "ink_pixels": 3460,
+      "match_within_42": 0.99827,
+      "median_rgb_error": 3.0
+    },
+    {
+      "cue": "ratio_down_target",
+      "frame": 1926,
+      "ink_pixels": 4133,
+      "match_within_42": 0.99855,
+      "median_rgb_error": 3.0
+    },
+    {
+      "cue": "ratio_down_flow",
+      "frame": 2125,
+      "ink_pixels": 3275,
+      "match_within_42": 0.99817,
+      "median_rgb_error": 3.0
+    },
+    {
+      "cue": "ratio_idea",
+      "frame": 2241,
+      "ink_pixels": 3492,
+      "match_within_42": 0.99828,
+      "median_rgb_error": 3.0
+    },
+    {
+      "cue": "smart_title",
+      "frame": 2404,
+      "ink_pixels": 3348,
+      "match_within_42": 1.0,
+      "median_rgb_error": 3.0
+    },
+    {
+      "cue": "smart_up_market",
+      "frame": 2675,
+      "ink_pixels": 3907,
+      "match_within_42": 1.0,
+      "median_rgb_error": 4.0
+    },
+    {
+      "cue": "smart_profit",
+      "frame": 2912,
+      "ink_pixels": 2727,
+      "match_within_42": 1.0,
+      "median_rgb_error": 3.0
+    },
+    {
+      "cue": "smart_up_flow",
+      "frame": 3043,
+      "ink_pixels": 2650,
+      "match_within_42": 1.0,
+      "median_rgb_error": 3.0
+    },
+    {
+      "cue": "smart_up_end",
+      "frame": 3154,
+      "ink_pixels": 2644,
+      "match_within_42": 1.0,
+      "median_rgb_error": 3.0
+    },
+    {
+      "cue": "smart_down_market",
+      "frame": 3362,
+      "ink_pixels": 3864,
+      "match_within_42": 0.99845,
+      "median_rgb_error": 4.0
+    },
+    {
+      "cue": "smart_down_d",
+      "frame": 3568,
+      "ink_pixels": 2459,
+      "match_within_42": 0.99756,
+      "median_rgb_error": 3.0
+    },
+    {
+      "cue": "smart_down_flow",
+      "frame": 3668,
+      "ink_pixels": 2477,
+      "match_within_42": 0.99758,
+      "median_rgb_error": 3.0
+    },
+    {
+      "cue": "smart_idea",
+      "frame": 3772,
+      "ink_pixels": 2727,
+      "match_within_42": 0.9978,
+      "median_rgb_error": 3.0
+    },
+    {
+      "cue": "defense_title",
+      "frame": 4049,
+      "ink_pixels": 4891,
+      "match_within_42": 0.99775,
+      "median_rgb_error": 4.0
+    },
+    {
+      "cue": "recall_up",
+      "frame": 4354,
+      "ink_pixels": 2640,
+      "match_within_42": 1.0,
+      "median_rgb_error": 3.0
+    },
+    {
+      "cue": "defense_decide",
+      "frame": 4696,
+      "ink_pixels": 4815,
+      "match_within_42": 0.99522,
+      "median_rgb_error": 4.0
+    },
+    {
+      "cue": "defense_flow",
+      "frame": 5053,
+      "ink_pixels": 4526,
+      "match_within_42": 0.99514,
+      "median_rgb_error": 4.0
+    },
+    {
+      "cue": "defense_result",
+      "frame": 5244,
+      "ink_pixels": 4935,
+      "match_within_42": 0.99595,
+      "median_rgb_error": 4.0
+    },
+    {
+      "cue": "active_title",
+      "frame": 5492,
+      "ink_pixels": 4317,
+      "match_within_42": 0.99722,
+      "median_rgb_error": 4.0
+    },
+    {
+      "cue": "recall_down",
+      "frame": 5781,
+      "ink_pixels": 3481,
+      "match_within_42": 0.99655,
+      "median_rgb_error": 4.0
+    },
+    {
+      "cue": "active_decide",
+      "frame": 6131,
+      "ink_pixels": 4491,
+      "match_within_42": 0.99688,
+      "median_rgb_error": 4.0
+    },
+    {
+      "cue": "active_flow",
+      "frame": 6441,
+      "ink_pixels": 4666,
+      "match_within_42": 0.997,
+      "median_rgb_error": 4.0
+    },
+    {
+      "cue": "active_result",
+      "frame": 6638,
+      "ink_pixels": 4715,
+      "match_within_42": 0.99703,
+      "median_rgb_error": 4.0
+    },
+    {
+      "cue": "cash77",
+      "frame": 6949,
+      "ink_pixels": 3494,
+      "match_within_42": 0.99456,
+      "median_rgb_error": 4.0
+    },
+    {
+      "cue": "summary",
+      "frame": 7440,
+      "ink_pixels": 5317,
+      "match_within_42": 1.0,
+      "median_rgb_error": 4.0
+    }
+  ],
+  "delayed_reveals": [
+    {
+      "id": "ratio_up_target",
+      "delay": 8,
+      "ink_match_before_after": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "ratio_down_target",
+      "delay": 8,
+      "ink_match_before_after": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "smart_up_market",
+      "delay": 8,
+      "ink_match_before_after": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "smart_down_market",
+      "delay": 8,
+      "ink_match_before_after": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "defense_title",
+      "delay": 8,
+      "ink_match_before_after": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "defense_decide",
+      "delay": 8,
+      "ink_match_before_after": [
+        0.0,
+        0.981904012588513
+      ]
+    },
+    {
+      "id": "active_decide",
+      "delay": 8,
+      "ink_match_before_after": [
+        0.0,
+        0.9793702497285559
+      ]
+    }
+  ],
+  "projected_annotations": {
+    "ratio_up_target/ratio_up_grow": 0.9623,
+    "ratio_down_target/ratio_down_grow": 0.9663,
+    "smart_profit/smart_up_grow": 0.8536,
+    "defense_flow/defense_high": 0.8563,
+    "defense_flow/defense_low": 0.9006,
+    "active_flow/active_high": 0.8308,
+    "active_flow/active_low": 0.9158,
+    "summary/summary4": 1.0
+  },
+  "visible_onsets": [
+    {
+      "cue": "opening_title",
+      "kind": "片头标题入点",
+      "first_visible_frame": 24,
+      "measured_offset": -0.3
+    },
+    {
+      "cue": "asset_qqq",
+      "kind": "章节入点",
+      "first_visible_frame": 231,
+      "measured_offset": 1.5
+    },
+    {
+      "cue": "ratio_title",
+      "kind": "章节入点",
+      "first_visible_frame": 763,
+      "measured_offset": 1.0
+    },
+    {
+      "cue": "smart_title",
+      "kind": "章节入点",
+      "first_visible_frame": 2301,
+      "measured_offset": 0.9
+    },
+    {
+      "cue": "defense_title",
+      "kind": "章节入点",
+      "first_visible_frame": 3828,
+      "measured_offset": 0.9
+    },
+    {
+      "cue": "recall_up",
+      "kind": "回顾卡入点",
+      "first_visible_frame": 4274,
+      "measured_offset": 0.5
+    },
+    {
+      "cue": "defense_decide",
+      "kind": "判断揭晓",
+      "first_visible_frame": 4445,
+      "measured_offset": 0.2
+    },
+    {
+      "cue": "active_title",
+      "kind": "章节入点",
+      "first_visible_frame": 5341,
+      "measured_offset": 1.3
+    },
+    {
+      "cue": "recall_down",
+      "kind": "回顾卡入点",
+      "first_visible_frame": 5646,
+      "measured_offset": 0.0
+    },
+    {
+      "cue": "active_decide",
+      "kind": "判断揭晓",
+      "first_visible_frame": 5926,
+      "measured_offset": 0.1
+    },
+    {
+      "cue": "cash77",
+      "kind": "判断揭晓",
+      "first_visible_frame": 6740,
+      "measured_offset": -0.1
+    },
+    {
+      "cue": "summary",
+      "kind": "章节入点",
+      "first_visible_frame": 7161,
+      "measured_offset": 1.2
+    }
+  ],
+  "first_opening_frame": 2,
+  "decoded_frames": 7720,
+  "audio_check": {
+    "decoded_seconds": 257.3333125,
+    "min_stereo_correlation": 0.9997003340256801,
+    "duck_relative_db": -5.999066128393907,
+    "base_gain_db": -1.2074576236712524
+  }
+}

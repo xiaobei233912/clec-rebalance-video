@@ -1,0 +1,154 @@
+{
+  "video_sha256": "0cf9b66a35160283d7fc69995eb113a5a9460cd83c832d1e75b63f9cce759404",
+  "fps": 30,
+  "frame_zero_based": true,
+  "method": "Native 540p encoded frames; source-side lumen only. In the illuminated reference at entry+34, select pixels >32 RGB code values brighter than the empty-pipe frame at entry-1. The first visible frame brightens at least 20% of those pixels by >18 code values in at least one channel.",
+  "panels": {
+    "ratio_up": {
+      "cue": "ratio_up_flow",
+      "panel": "ratio_up",
+      "entry_frame": 1406,
+      "observed_frame": 1407,
+      "delay_frames": 1,
+      "reference_pixels": 370,
+      "first_four_coverage": [
+        0.192,
+        0.284,
+        0.368,
+        0.43
+      ],
+      "capsule": false
+    },
+    "ratio_down": {
+      "cue": "ratio_down_flow",
+      "panel": "ratio_down",
+      "entry_frame": 2068,
+      "observed_frame": 2068,
+      "delay_frames": 0,
+      "reference_pixels": 362,
+      "first_four_coverage": [
+        0.238,
+        0.329,
+        0.425,
+        0.494
+      ],
+      "capsule": false
+    },
+    "smart_up": {
+      "cue": "smart_up_flow",
+      "panel": "smart_up",
+      "entry_frame": 2983,
+      "observed_frame": 2983,
+      "delay_frames": 0,
+      "reference_pixels": 179,
+      "first_four_coverage": [
+        0.257,
+        0.358,
+        0.475,
+        0.542
+      ],
+      "capsule": false
+    },
+    "smart_down": {
+      "cue": "smart_down_flow",
+      "panel": "smart_down",
+      "entry_frame": 3618,
+      "observed_frame": 3618,
+      "delay_frames": 0,
+      "reference_pixels": 223,
+      "first_four_coverage": [
+        0.641,
+        0.641,
+        0.659,
+        0.659
+      ],
+      "capsule": true
+    },
+    "defense_high": {
+      "cue": "defense_flow",
+      "panel": "defense_high",
+      "entry_frame": 4957,
+      "observed_frame": 4957,
+      "delay_frames": 0,
+      "reference_pixels": 103,
+      "first_four_coverage": [
+        0.563,
+        0.563,
+        0.563,
+        0.563
+      ],
+      "capsule": true
+    },
+    "defense_low": {
+      "cue": "defense_flow",
+      "panel": "defense_low",
+      "entry_frame": 4957,
+      "observed_frame": 4957,
+      "delay_frames": 0,
+      "reference_pixels": 107,
+      "first_four_coverage": [
+        0.579,
+        0.579,
+        0.579,
+        0.579
+      ],
+      "capsule": true
+    },
+    "active_high": {
+      "cue": "active_flow",
+      "panel": "active_high",
+      "entry_frame": 6345,
+      "observed_frame": 6346,
+      "delay_frames": 1,
+      "reference_pixels": 112,
+      "first_four_coverage": [
+        0.152,
+        0.232,
+        0.321,
+        0.411
+      ],
+      "capsule": false
+    },
+    "active_low": {
+      "cue": "active_flow",
+      "panel": "active_low",
+      "entry_frame": 6345,
+      "observed_frame": 6345,
+      "delay_frames": 0,
+      "reference_pixels": 83,
+      "first_four_coverage": [
+        0.301,
+        0.386,
+        0.494,
+        0.59
+      ],
+      "capsule": false
+    }
+  },
+  "by_cue": {
+    "ratio_up_flow": {
+      "first_visible_frame": 1407,
+      "last_branch_frame": 1407
+    },
+    "ratio_down_flow": {
+      "first_visible_frame": 2068,
+      "last_branch_frame": 2068
+    },
+    "smart_up_flow": {
+      "first_visible_frame": 2983,
+      "last_branch_frame": 2983
+    },
+    "smart_down_flow": {
+      "first_visible_frame": 3618,
+      "last_branch_frame": 3618
+    },
+    "defense_flow": {
+      "first_visible_frame": 4957,
+      "last_branch_frame": 4957
+    },
+    "active_flow": {
+      "first_visible_frame": 6345,
+      "last_branch_frame": 6346
+    }
+  }
+}
