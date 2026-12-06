@@ -189,6 +189,9 @@ def table(headers, rows):
 
 def cases():
     check("统一参数", (A0, E, H, D, R), (amount(200), amount(5), amount(75), amount(4), 30))
+    # One accounting unit is 0.1 万. Exercise both sides of the inclusive floor.
+    check("上涨年现金刚达底线", (up_destination(H - 1), up_destination(H)), ("现金", "QQQ"))
+    check("下跌年补仓后刚达底线", (down_source(H + D - 1), down_source(H + D)), ("QQQ", "现金"))
     return ratio_cases() + strategy_cases()
 
 
@@ -316,7 +319,7 @@ def main():
     args = parser.parse_args()
     if args.write_alignment:
         timing = runpy.run_path(str(Path(__file__).with_name("music_timing.py")))
-        timing["export"](timeline(), Path(__file__).parent/"deliverables/readability-v2/节拍对齐.csv")
+        timing["export"](timeline(), Path(__file__).parent/"deliverables/apple-polish-v3/节拍对齐.csv")
     elif args.write_timeline:
         data = json.dumps(timeline(), ensure_ascii=False, indent=2, allow_nan=False)
         args.path.write_text(data + "\n", encoding="utf-8")

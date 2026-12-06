@@ -1,4 +1,4 @@
-"""Decode and inspect the delivered Stage 3 MP4. See --help for paths and switches."""
+"""Decode and inspect the delivered 1080 × 1920 film. See --help for optional paths."""
 import argparse
 import csv
 import json
@@ -12,11 +12,13 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+import cv2
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "overlay"))
-from movie import Movie
+from movie import Movie, SIZE
+from build_animatic import ATLAS, OUT, FILM_NAME, SCALE, Atlas
 
 
 def require(condition, detail):
@@ -35,7 +37,7 @@ def inspect_streams(ff, path, movie, require_chapters):
     meta = command([ff,"-hide_banner","-i",path],check=False).stderr.decode("utf-8","replace")
     v = next((s.strip() for s in meta.splitlines() if ": Video:" in s), "")
     a = next((s.strip() for s in meta.splitlines() if ": Audio:" in s), "")
-    require("h264" in v and re.search(r"\b540x960\b",v) and re.search(r"\b30(?:\.0+)? fps\b",v), v)
+    require("h264" in v and re.search(r"\b1080x1920\b",v) and re.search(r"\b30(?:\.0+)? fps\b",v), v)
     require("yuv420p" in v, "Expected 4:2:0 preview video")
     require("aac" in a and "stereo" in a and "48000 Hz" in a, "Expected the stereo AAC music track at 48 kHz")
     timestamp_pairs = re.findall(r"Chapter #\d+:\d+: start ([\d.]+), end ([\d.]+)",meta)
@@ -74,7 +76,7 @@ def decode(ff,path,selected,temp,total_frames):
 
 def read_frame(paths,frame):
     with Image.open(paths[frame]) as im:
-        require(im.size==(540,960),"Unexpected decoded dimensions")
+        require(im.size==SIZE,"Unexpected decoded dimensions")
         return im.convert("RGB")
 
 
@@ -104,7 +106,7 @@ def verify_reveals(movie, paths):
         delay=c["reveal_delay_frames"]
         if not delay:
             continue
-        reference=Image.new("RGBA",(540,960))
+        reference=Image.new("RGBA",SIZE)
         formula=movie.formula_layer(c["id"])
         verdict=None if c["retained_verdicts"] else movie.verdict_layer(c["id"])
         for layer in (formula,verdict):
@@ -124,21 +126,21 @@ def verify_reveals(movie, paths):
     return checks
 
 
-def verify_annotations(movie, paths):
-    from build_animatic import FrameRenderer
-    renderer = FrameRenderer(movie.data)
+def verify_annotations(movie, paths, keys=("ratio_up_target", "ratio_down_target", "smart_profit",
+                                          "defense_flow", "active_flow", "summary")):
+    atlas = Atlas(ATLAS)
     results = {}
-    for key in ("ratio_up_target", "ratio_down_target", "smart_profit", "defense_flow", "active_flow", "summary"):
+    for key in keys:
         cue = movie.byid[key]
         frame = cue_frame(cue, .5)
-        renderer.tracks(frame)
         image = np.asarray(read_frame(paths, frame), dtype=np.int16)
         panels = movie.state(frame)["panels"]
         if key == "summary":
             panels = [panels[-1]]
         for panel in panels:
-            plate = Image.new("RGBA", (540, 960))
-            movie.annotate(plate, panel, renderer.anchors[panel["key"]], cue)
+            plate = Image.new("RGBA", SIZE)
+            geometry = atlas.geometry(panel["key"], panel["progress"])
+            movie.annotate(plate, panel, geometry, cue)
             ref = np.asarray(plate, dtype=np.int16)
             # Count the bright type/leader ink only, excluding dark badge backgrounds.
             mask = (ref[:,:,3] > 245) & (ref[:,:,:3].mean(2) > 115)
@@ -162,9 +164,11 @@ def inspect_visible_onsets(movie, paths):
         before = np.asarray(read_frame(paths, frame-1), dtype=np.float32)
         # Ignore coincident ink from the preceding caption. Compare newly lit
         # glyph interiors against the local backdrop on the encoded video.
-        mask = (ref[:,:,3]>247) & (ref[:,:,:3].mean(2) - before.mean(2) > 80)
-        require(mask.sum()>12, f'No isolated onset pixels for {cue["id"]}')
         for i in range(frame, frame+3):
+            dy, _ = movie.poses(i, cue)['verdict' if kind == '判断揭晓' else 'body']
+            reference = np.roll(ref, dy, axis=0)
+            mask = (reference[:,:,3]>247) & (reference[:,:,:3].mean(2) - before.mean(2) > 80)
+            require(mask.sum()>12, f'No isolated onset pixels for {cue["id"]}')
             after = np.asarray(read_frame(paths, i), dtype=np.float32)
             change = np.mean(after[mask]-before[mask], axis=1)
             if np.median(change)>2:
@@ -176,6 +180,36 @@ def inspect_visible_onsets(movie, paths):
         else:
             raise ValueError(f'No encoded caption onset near measured beat for {cue["id"]}')
     return observations
+
+
+def inspect_cards(movie, paths, cards):
+    """Prove the black field around the actual glyphs, including the first and last blank frames."""
+    rows = {}
+    for frame, cue in cards.items():
+        image = np.asarray(read_frame(paths, frame)).max(axis=2)
+        if frame in (cue["start"], cue["end"]-1):
+            outside_peak = int(image.max())
+        else:
+            alpha = movie.copy_layer(cue["id"]).getchannel("A")
+            box = alpha.getbbox()
+            require(box and abs((box[0]+box[2])/2-SIZE[0]/2)<3*SCALE, f"Card alignment: {cue['id']}")
+            # H.264 transform blocks introduce slight ringing next to white lettering.
+            # Keep that allowance local to the glyphs, including gaps between title lines.
+            allowed = cv2.dilate(np.asarray(alpha), np.ones((33,33),np.uint8))
+            outside_peak = int(image[allowed==0].max())
+        require(outside_peak<=5, f"Visible objects outside title at frame {frame}: {outside_peak}")
+        rows[str(frame)] = {"cue":cue["id"], "background_peak_rgb":outside_peak}
+    return rows
+
+
+def inspect_opening(movie, paths):
+    expected = movie.film["opening_action_frame"]
+    for frame in range(expected+1):
+        image = np.asarray(read_frame(paths, frame)).max(axis=2)
+        if np.count_nonzero(image>5)>30:
+            require(frame == expected, f"Opening appeared on frame {frame}, expected {expected}")
+            return frame
+    raise ValueError(f"Opening missing at expected frame {expected}")
 
 
 def read_hold_table(movie, path):
@@ -195,13 +229,14 @@ def read_hold_table(movie, path):
         require(expected_text=="".join(row["同屏新增文字"].split()),f"Combined text mismatch: {cue['id']}")
         count=len("".join(row["同屏新增文字"].split()))
         detail=bool(cue["formula"] or (judgments and not retained))
-        minimum=max(3.,count*.30 + 1.2*detail, 6. if cue["layout"] in ("split","grid") else 0.)
+        speed=.16 if cue["layout"]=="card" else .30
+        minimum=max(3.,count*speed + 1.2*detail, 6. if cue["layout"] in ("split","grid") else 0.)
         require(count==int(row["同屏新字数"]) and abs(minimum-float(row["合并所需秒"]))<.001,
                 f"Wrong merged count: {cue['id']}")
         effective=float(row["有效合并停留秒"])
         require(effective+.0005>=minimum and row["结果"]=="通过",f"Unreadable hold for {cue['id']}")
         full=cue["start"]+cue["reveal_delay_frames"]+movie.film["fade_frames"]
-        last=cue["end"]-(30 if cue["id"]=="summary" else 0)
+        last=cue["end"]-cue["exit_frames"]
         require(int(row["最迟完全显现帧"])==full and int(row["有效阅读截止帧（不含）"])==last,
                 f"Reading interval differs from actual fade: {cue['id']}")
         require(abs((last-full)/movie.film["fps"]-effective)<.00051,"CSV hold arithmetic")
@@ -247,7 +282,7 @@ def motion(movie,paths,flows):
         frames=[cue_frame(cue,u) for u in (.20,.5,.80)]
         for index,(x,y,w,h) in enumerate(movie.film["rects"][cue["layout"]]):
             # Exclude captions, numeric balances, time ruler and the panel edge.
-            box=(round(x+w*.15),round(y+h*.18),round(x+w*.86),round(y+h*.85))
+            box=tuple(round(SCALE*n) for n in (x+w*.15,y+h*.18,x+w*.86,y+h*.85))
             ims=[np.asarray(read_frame(paths,f).crop(box),dtype=np.float32) for f in frames]
             changes=[np.abs(b-a).max(axis=2) for a,b in zip(ims,ims[1:])]
             ratios=[round(float(np.mean(arr>12)),6) for arr in changes]
@@ -317,10 +352,10 @@ def review_samples(movie,paths,out,selected):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("video",type=Path,nargs="?",default=ROOT/"deliverables/readability-v2/CLEC-调仓四法.mp4")
+    parser.add_argument("video",type=Path,nargs="?",default=OUT/FILM_NAME)
     parser.add_argument("--ffmpeg",type=Path)
     parser.add_argument("--require-chapters",action="store_true")
-    parser.add_argument("--out",type=Path,default=ROOT/"work/readability-v2/qa")
+    parser.add_argument("--out",type=Path,default=ATLAS.parent/"qa")
     opt=parser.parse_args()
     ff=opt.ffmpeg or os.environ.get("FFMPEG_EXE") or shutil.which("ffmpeg")
     if not ff:
@@ -346,8 +381,11 @@ def main():
                    for offset in (-1,movie.film["fade_frames"]+1)}
     event_frames={evt['frame']+d for evt in movie.film['events'] if evt['cue']!='drop'
                   and evt['kind'] not in ('管内流动','转场') for d in (-1,0,1,2)}
-    opening_frames = range(movie.film['opening_action_frame'] + 6)
-    selected=sorted(set(selected)|reveal_frames|event_frames|set(opening_frames))
+    opening_frames = range(movie.film["opening_action_frame"]+1)
+    cards = {f: c for c in movie.cues if c['layout']=='card'
+             for f in (c['start'],cue_frame(c,.5),c['end']-1)}
+    cards[2*movie.film['fps']] = movie.byid['opening_title']
+    selected=sorted(set(selected)|reveal_frames|event_frames|set(opening_frames)|cards.keys())
     with tempfile.TemporaryDirectory(dir=opt.out) as temp:
         files=decode(ff,opt.video,selected,Path(temp),movie.film["total_frames"])
         summary["samples"]=review_samples(movie,files,opt.out,samples)
@@ -356,8 +394,8 @@ def main():
         summary["delayed_reveals"]=verify_reveals(movie,files)
         summary["projected_annotations"] = verify_annotations(movie,files)
         summary['visible_onsets'] = inspect_visible_onsets(movie,files)
-        summary['first_opening_frame'] = next(f for f in opening_frames
-            if np.count_nonzero(np.asarray(read_frame(files,f)).max(axis=2) > 5) > 30)
+        summary['black_cards'] = inspect_cards(movie,files,cards)
+        summary['first_opening_frame'] = inspect_opening(movie,files)
     summary["decoded_frames"]=frame_count
     summary["audio_check"]=audio_check(ff,opt.video,movie)
     (opt.out/"encoded-check.json").write_text(json.dumps(summary,indent=2,ensure_ascii=False),encoding="utf-8")

@@ -1,4 +1,4 @@
-"""Compose the readability review from timeline.json and the Cycles sample sequences.
+"""Compose the native 1080×1920 film from the timed captions and Cycles photography.
 
 Run with the project Pillow/NumPy Python: build_animatic.py chapter 0 [1 ...],
 then build_animatic.py finish. Each chapter may be regenerated independently.
@@ -12,7 +12,6 @@ import shutil
 import subprocess
 import sys
 import wave
-from contextlib import ExitStack
 from functools import lru_cache
 from pathlib import Path
 
@@ -21,19 +20,23 @@ from PIL import Image, ImageFilter
 
 
 ROOT = Path(__file__).resolve().parents[1]
-WORK = ROOT / "work/readability-v2/edit"
-OUT = ROOT / "deliverables/readability-v2"
+WORK = ROOT / "work/apple-polish-v3/edit"
+OUT = ROOT / "deliverables/apple-polish-v3"
+ATLAS = WORK.parent / "atlas"
+FILM_NAME = "CLEC-四种再平衡策略-1080p.mp4"
 sys.path[:0] = [str(ROOT/"scene"), str(ROOT/"overlay"), str(ROOT/"work/stage3/encoding")]
 from atlas_sample import Atlas
-from movie import Movie
+from movie import Movie, SCALE, SIZE
 from pipe_onset import light_inlet
 FF = os.environ.get("FFMPEG_EXE") or shutil.which("ffmpeg")
 if not FF:
     import imageio_ffmpeg
     FF = imageio_ffmpeg.get_ffmpeg_exe()
-BLENDER = os.environ.get("BLENDER_EXE") or shutil.which("blender") or str(
-    Path(os.environ.get("ProgramFiles", "")) / "Blender Foundation/Blender 5.3/blender.exe")
-W, H = 540, 960
+W, H = SIZE
+
+
+def native_rect(rect):
+    return tuple(round(n*SCALE) for n in rect)
 
 
 def checked_timeline():
@@ -45,64 +48,44 @@ def checked_timeline():
 
 def stage_background():
     yy, xx = np.ogrid[:H,:W]
-    radial = np.exp(-1.7*(((xx-252)/405)**2 + ((yy-370)/525)**2))
-    return Image.fromarray(np.uint8(np.rint(np.array([7,8,11]) +
-        radial[:,:,None]*np.array([7,9,12]))))
+    radial = np.exp(-1.7*(((xx/SCALE-270)/405)**2 + ((yy/SCALE-365)/525)**2))
+    return Image.fromarray(np.uint8(np.rint(np.array([4,5,7]) +
+        radial[:,:,None]*np.array([7,8,11]))))
 
 
 @lru_cache(maxsize=6)
 def edge_feather(w,h):
     yy,xx=np.ogrid[:h,:w]
-    dist = np.minimum(np.minimum(xx,w-1-xx)/7, np.minimum(yy/8,(h-1-yy)/10))
+    dist = np.minimum(np.minimum(xx,w-1-xx)/(7*SCALE), np.minimum(yy/(8*SCALE),(h-1-yy)/(10*SCALE)))
     t=np.clip(dist,0,1)
     return np.float32(t*t*(3-2*t))[:,:,None]
 
 
-def place(background, panel, rect, opening=False):
+def place(background, panel, rect):
     x,y,w,h = rect
+    if panel.width<w or panel.height<h:
+        raise ValueError(f"Native Cycles plate {panel.size} is smaller than destination {(w,h)}")
     if panel.size!=(w,h):
         panel=panel.resize((w,h),Image.Resampling.LANCZOS)
     pixels=np.asarray(panel,dtype=np.int16)
-    if opening:
-        # During the macro dolly the glass runs beyond the aperture, so its
-        # edges cannot be used as blank studio reference pixels.
-        adjusted=pixels
-    else:
-        left=np.median(pixels[:,:3],axis=1)
-        right=np.median(pixels[:,-3:],axis=1)
-        # A close-up can put a cylinder against one edge. Read the opposite
-        # cyclorama edge, otherwise its level is subtracted across the whole row.
-        empty=np.where((left.sum(1)<right.sum(1))[:,None],left,right).astype(np.int16)[:,None,:]
-        adjusted=pixels-empty
+    left=np.median(pixels[:,:3],axis=1)
+    right=np.median(pixels[:,-3:],axis=1)
+    # A close-up can place a glass against the edge. Use the darker studio
+    # edge as the exposure reference for each scanline.
+    empty=np.where((left.sum(1)<right.sum(1))[:,None],left,right).astype(np.int16)[:,None,:]
+    adjusted=pixels-empty
     region=np.asarray(background.crop((x,y,x+w,y+h)),dtype=np.int16)
     weight=edge_feather(w,h)
-    delta=(adjusted-region if opening else adjusted)*weight
+    delta=adjusted*weight
     background.paste(Image.fromarray(np.uint8((region+delta).round().clip(0,255))), (x,y))
 
 
-def writer(directory, stem, fmt, codec, fps, stack):
-    log=stack.enter_context((directory/(stem+".log")).open("wb"))
-    cmd=[FF,"-nostdin","-loglevel","error","-y","-f","rawvideo","-pixel_format",fmt,
-         "-video_size",f"{W}x{H}","-framerate",str(fps),"-i","pipe:0","-an",*codec,str(directory/stem)]
-    proc=subprocess.Popen(cmd,stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,stderr=log,bufsize=2**21)
-    stack.callback(lambda:proc.kill() if proc.poll() is None else None)
-    return proc
-
-
-def close_writers(writers):
-    for proc in writers:
-        proc.stdin.close()
-    if any([p.wait() for p in writers]):
-        raise RuntimeError("Video track encoding failed; inspect chapter logs")
-
-
 class FrameRenderer:
-    """The still proof and the VSE input tracks use identical pixels and projections."""
+    """The proof and the final encode share the same native composite."""
 
     def __init__(self, data):
         self.movie = Movie(data)
-        self.atlas = Atlas(ROOT / "work/v3r2/anim")
-        self.summary = Atlas(ROOT / "work/stage3-r3/anim")
+        self.atlas = Atlas(ATLAS)
         self.backdrop = stage_background()
         self.black = Image.new("RGB", self.backdrop.size)
         self.last_key = None
@@ -110,8 +93,12 @@ class FrameRenderer:
     def tracks(self, frame):
         state = self.movie.state(frame)
         cue = state["cue"]
+        if cue["layout"] == "card":
+            self.anchors = {}
+            self.last_key = None
+            return self.black, self.movie.overlay(frame, state, {})
         age = frame - cue["start"]
-        panels = [(p["key"], p["progress"], tuple(p["rect"])) for p in state["panels"]]
+        panels = [(p["key"], p["progress"], native_rect(p["rect"])) for p in state["panels"]]
         flowing = cue["id"].endswith("_flow")
         inlet_age = age if flowing and any(u < 1/24 for _, u, _ in panels) else None
         key = (panels, inlet_age)
@@ -119,15 +106,13 @@ class FrameRenderer:
             picture = self.backdrop.copy()
             anchors = {}
             for visual, progress, rect in panels:
-                source = self.summary if (self.summary.root/visual/"index.json").is_file() and cue["layout"] == "grid" else self.atlas
-                image, info = source.get(visual, progress)
+                image, info = self.atlas.get(visual, progress)
+                if image.size != tuple(info["size"]):
+                    raise ValueError(f"{visual}: photography and projected dimensions differ")
                 anchors[visual] = info
                 if inlet_age is not None and progress < 1/24 and "capsule" not in info:
-                    image = light_inlet(image, source, visual, progress, age)
-                if visual == "opening_full" and image.size == picture.size:
-                    picture = image.copy()
-                else:
-                    place(picture, image, rect, visual == "opening")
+                    image = light_inlet(image, self.atlas, visual, progress, age)
+                place(picture, image, rect)
             self.picture, self.anchors, self.last_key = picture, anchors, key
         picture = self.picture
         film = self.movie.film
@@ -135,14 +120,24 @@ class FrameRenderer:
         start, end = film["chapter_starts"][ch:ch+2]
         distance = min(frame-start if ch else 999, end-1-frame if ch < len(film["chapter_names"])-1 else 999)
         if distance < 10:
-            picture = picture.filter(ImageFilter.GaussianBlur(5*(1-distance/10)**2))
-        gain = min(1., max(0., (frame-film["opening_action_frame"]+1)/15), (film["total_frames"]-1-frame)/28)
+            picture = picture.filter(ImageFilter.GaussianBlur(3*SCALE*(1-distance/10)**2))
+        gain = min(1., (film["total_frames"]-1-frame)/28)
+        if age < 12:
+            i = self.movie.cues.index(cue)
+            if i and self.movie.cues[i-1]["layout"] == "card":
+                gain *= 1-(1-age/12)**3
         if gain < 1:
             picture = Image.blend(self.black, picture, gain)
         text = self.movie.overlay(frame, state, self.anchors)
-        if frame > film["total_frames"]-30:
-            text.putalpha(text.getchannel("A").point(lambda v: round(v*gain)))
         return picture, text
+
+    def composite(self, frame):
+        picture, ink = self.tracks(frame)
+        if not ink.getbbox():
+            return picture
+        result = picture.copy()
+        result.paste(ink, (0,0), ink.getchannel("A"))
+        return result
 
 
 def review_frames(movie):
@@ -152,16 +147,17 @@ def review_frames(movie):
             "ratio_down_flow": .62, "smart_up_market": .90, "smart_profit": .55, "smart_up_flow": .62,
             "smart_down_market": .90, "smart_down_flow": .62, "defense_title": .6, "recall_up": .6,
             "defense_decide": .55, "defense_flow": .68, "defense_result": .58,
-            "active_title": .6, "recall_down": .55, "active_decide": .55, "active_flow": .68,
+            "chapter_active": .6, "recall_down": .55, "active_decide": .55, "active_flow": .68,
             "active_result": .55, "cash77": .60, "summary": .55}
     missing = cuts.keys() - movie.byid.keys()
     if missing:
         raise ValueError(f"Review shots missing from the timeline: {sorted(missing)}")
-    for cue in movie.cues:
-        name = cue["id"]
-        if name not in cuts:
-            continue
-        fraction = cuts[name]
+    # Preserve the v2 review numbers (01, 07, 12, 26) for side-by-side review.
+    cuts.update({"opening_question": .50, "chapter_ratio": .5, "chapter_smart": .5,
+                 "chapter_defense": .5, "smart_down_d": .5,
+                 "ratio_up_end": .5, "smart_up_end": .5})
+    for name, fraction in cuts.items():
+        cue = movie.byid[name]
         frame = (min(2*movie.film["fps"], cue["end"]-1) if fraction is None else
                  cue["start"] + round((cue["end"]-1-cue["start"])*fraction))
         if not cue["start"] <= frame < cue["end"]:
@@ -173,10 +169,13 @@ def build_stills(data):
     renderer = FrameRenderer(data)
     directory = OUT/"stills"
     directory.mkdir(parents=True, exist_ok=True)
+    entries = []
     for index, (frame, name) in enumerate(review_frames(renderer.movie), 1):
-        picture, text = renderer.tracks(frame)
-        still = Image.alpha_composite(picture.convert("RGBA"), text).convert("RGB")
-        still.save(directory/f"{index:02d}-{name}.png")
+        path = directory/f"{index:02d}-{name}.png"
+        renderer.composite(frame).save(path)
+        entries.append(dict(file=path.name, frame=frame, cue=name,
+                            sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
+    (OUT/"stills.json").write_text(json.dumps(entries, indent=2)+"\n", encoding="utf-8")
     print(directory)
 
 
@@ -186,20 +185,25 @@ def build_chapter(data, ch):
     directory=WORK/f"{ch:02}"
     directory.mkdir(exist_ok=True,parents=True)
     renderer = FrameRenderer(data)
-    with ExitStack() as stack:
-        photo=writer(directory,"photography.mkv","rgb24",[
-            "-c:v","libx264rgb","-threads","2","-crf","0","-preset","ultrafast","-g","30"],film["fps"],stack)
-        titles=writer(directory,"typography.mov","rgba",[
-            "-c:v","qtrle","-threads","2","-pix_fmt","argb"],film["fps"],stack)
-        for frame in range(start,end):
-            picture, text = renderer.tracks(frame)
-            photo.stdin.write(picture.tobytes())
-            titles.stdin.write(text.tobytes())
-        close_writers([photo,titles])
-    with (directory/"vse.log").open("wb") as log:
-        subprocess.run([BLENDER,"-b","-t","4","--factory-startup","--python-exit-code","1",
-                        "-P",str(ROOT/"overlay/animatic_vse.py"),"--",str(directory)],
-                       stdout=log,stderr=subprocess.STDOUT,check=True)
+    temp = directory/"picture.partial.mp4"
+    cmd = [FF,"-hide_banner","-v","error","-nostdin","-y","-f","rawvideo","-pix_fmt","rgb24",
+           "-s",f"{W}x{H}","-r",str(film["fps"]),"-i","pipe:0","-an","-vf",
+           "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+           "-colorspace","bt709","-color_trc","iec61966-2-1","-color_primaries","bt709",
+           "-c:v","libx264","-crf","17","-preset","medium","-g","60","-threads","4",str(temp)]
+    with (directory/"encode.log").open("wb") as log, subprocess.Popen(
+            cmd, stdin=subprocess.PIPE, stderr=log) as encoder:
+        try:
+            for frame in range(start,end):
+                encoder.stdin.write(renderer.composite(frame).tobytes())
+        except BaseException:
+            encoder.kill()
+            raise
+        finally:
+            encoder.stdin.close()
+        if encoder.wait():
+            raise RuntimeError(f"Chapter {ch} encoding failed; see {log.name}")
+    temp.replace(directory/"picture.mp4")
     print(f"Chapter {ch} complete: {end-start} frames",flush=True)
 
 
@@ -250,13 +254,13 @@ def finish(data):
     OUT.mkdir(exist_ok=True,parents=True)
     music = mix_music(film)
     chapters=list(zip(film["chapter_starts"],film["chapter_starts"][1:],film["chapter_names"]))
-    meta=[";FFMETADATA1","title=CLEC 四种再平衡方式 · 动态预览"]
+    meta=[";FFMETADATA1","title=CLEC 四种再平衡策略"]
     for start,end,label in chapters:
         meta.extend(["[CHAPTER]",f"TIMEBASE=1/{film['fps']}",f"START={start}",f"END={end}","title="+label])
     (WORK/"chapters.ffmeta").write_text("\n".join(meta)+"\n",encoding="utf-8")
     (WORK/"concat.txt").write_text("".join(f"file '{i:02}/picture.mp4'\nduration {(end-start)/film['fps']:.9f}\n"
                                           for i,(start,end,_) in enumerate(chapters)),encoding="ascii")
-    target=OUT/"CLEC-调仓四法.mp4"
+    target=OUT/FILM_NAME
     temp=WORK/"mux.mp4"
     subprocess.run([FF,"-loglevel","error","-y","-f","concat","-safe","0","-i",str(WORK/"concat.txt"),
                     "-i",str(music),"-i",str(WORK/"chapters.ffmeta"),

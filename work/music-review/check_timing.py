@@ -1,4 +1,4 @@
-"""Cross-check the readability-v2 exports against the measured score and the compiled edit."""
+"""Cross-check the HD film's card pacing, chapter logic and measured score."""
 import csv
 import json
 import math
@@ -7,7 +7,7 @@ import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "deliverables/readability-v2"
+OUT = ROOT / "deliverables/apple-polish-v3"
 
 
 def table(path):
@@ -25,7 +25,22 @@ def main():
     assert film["total_frames"] == round(score["duration"] * fps)
     assert film["music"]["beat_times"] == score["beat_times"]
     assert film["music"]["section_times"] == score["section_times"]
-    assert cues["opening_title"]["start"] + film["fade_frames"] < 3 * fps
+    title = cues["opening_title"]
+    assert title["eyebrow"] == "CLEC 资产配置策略" and title["heading"] == "CLEC 四种再平衡策略"
+    assert title["lines"] == ["QQQ、QLD 与现金的年度调仓法则"]
+    assert title["start"] == 0 and film["fade_frames"] < 2*fps < title["end"] - title["exit_frames"]
+    question = cues["opening_question"]
+    assert question["start"] == title["end"] and question["heading"].replace("\n","") == "同样三类资产，年底涨跌后怎么调？"
+    assert question["lines"] == ["四种方法，层层进阶"]
+    cards = [title, question]
+    for index, name in enumerate(("chapter_ratio", "chapter_smart", "chapter_defense", "chapter_active"), 2):
+        cue = cues[name]
+        assert cue["start"] == film["chapter_starts"][index]
+        cards.append(cue)
+    assert all(c["layout"] == "card" and not any(s["keys"] for s in c["segments"]) for c in cards)
+    assert all(not re.search(r"\d+([.]\d+)?\s*万", "".join(c["lines"]))
+               for c in cues.values() if c["id"].endswith("_flow"))
+    assert "上涨" in cues["summary"]["summary_cards"][3] and "利润转买 QQQ" in cues["summary"]["summary_cards"][3]
     assert {c["id"] for c in film["cues"] if c["chapter"] == 1} == {
         "asset_qqq", "asset_qld", "asset_cash", "year_basis",
     }
@@ -44,18 +59,15 @@ def main():
         assert abs(beat - float(r["音乐实测节拍时间（秒）"])) <= .00000051
         assert abs(f - fps * beat - float(r["偏移帧数（画面减音乐）"])) <= .000051
         assert abs(f - fps * beat) <= 3
-        if key == "drop":
-            assert f == film["opening_action_frame"]
-        else:
-            entry = cues[key]["start"]
-            if kind in ("回顾卡入点", "片头标题入点", "章节入点"):
-                entry += 1
-            elif kind == "判断揭晓":
-                entry += 1 + cues[key]["reveal_delay_frames"]
-            assert f == entry, r
+        entry = cues[key]["start"]
+        if kind in ("回顾卡入点", "片头标题入点", "片头提问入点", "章节入点"):
+            entry += 1
+        elif kind == "判断揭晓":
+            entry += 1 + cues[key]["reveal_delay_frames"]
+        assert f == entry, r
 
     holds = table(OUT / "字幕停留时长自查.csv")
-    assert [r["字幕编号"] for r in holds] == [key for key in cues if key != "drop"]
+    assert [r["字幕编号"] for r in holds] == list(cues)
     for r in holds:
         c = cues[r["字幕编号"]]
         text = r["同屏新增文字"]
@@ -67,10 +79,11 @@ def main():
         count = sum(not char.isspace() for char in text)
         assert count == int(r["同屏新字数"]) == c["new_characters"]
         has_detail = bool(c["formula"] or (c["verdicts"] and not c["retained_verdicts"]))
+        speed = .16 if c["layout"] == "card" else .30
         minimum = max(6 if c["layout"] in ("split", "grid") else 3,
-                      count * .30 + (1.2 if has_detail else 0))
+                      count * speed + (1.2 if has_detail else 0))
         assert math.isclose(minimum, float(r["合并所需秒"]), abs_tol=.00001)
-        tail = fps if c["id"] == "summary" else 0
+        tail = c["exit_frames"]
         hold = (c["end"] - c["start"] - c["reveal_delay_frames"] - film["fade_frames"] - tail) / fps
         assert r["结果"] == "通过" and hold >= minimum - 1e-7
         assert abs(hold - float(r["有效合并停留秒"])) < .00051

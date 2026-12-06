@@ -1,4 +1,4 @@
-"""Draw the editable 540 × 960 editorial overlay and audit its actual frame holds."""
+"""Typeset native 1080 × 1920 film graphics on a 540 × 960 design grid."""
 import argparse
 import bisect
 import csv
@@ -10,13 +10,14 @@ from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
 
-from PIL import Image, ImageColor, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageColor, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from tabular_fonts import tabular_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
-SIZE = (540, 960)
+SCALE = 2
+SIZE = (540*SCALE, 960*SCALE)
 PAPER, MUTED = "#F2F4F5", "#A6B0C0"
 BLUE, GOLD, MINT = "#6FA8FF", "#F2B544", "#CFE8E0"
 UP, DOWN = "#5FD49A", "#FF6B6B"
@@ -33,7 +34,7 @@ CAPTION_BOTTOM = 767
 def face(name, px, weight):
     source = FONTFILES[name]
     stream = BytesIO(tabular_bytes(source)) if name=="roman" else str(source)
-    f = ImageFont.truetype(stream, px, layout_engine=ImageFont.Layout.BASIC)
+    f = ImageFont.truetype(stream, round(px*SCALE), layout_engine=ImageFont.Layout.BASIC)
     f.set_variation_by_axes([weight] if name=="han" else [min(32,max(14,px)),weight])
     return f
 
@@ -47,27 +48,49 @@ def runs(text, size, weight):
 def glyph(text,size,color,weight):
     parts = list(runs(text,size,weight))
     w = sum(f.getlength(t) for t,f,_ in parts)
-    im = Image.new("RGBA",(int(math.ceil(w))+8,size*3))
+    im = Image.new("RGBA",(math.ceil(w)+8*SCALE,round(size*3*SCALE)))
     draw = ImageDraw.Draw(im)
-    base=size*2
-    x=4
+    base=round(size*2*SCALE)
+    x=4*SCALE
     for t,f,offset in parts:
         draw.text((x,base+offset),t,anchor="ls",font=f,fill=color)
         x+=f.getlength(t)
     return im,w,base
 
 
+@lru_cache(maxsize=3500)
+def glyph_metrics(text, size, weight):
+    """Physical pixels before compositing, including bearings and optical overhangs."""
+    stamp, advance, base = glyph(text,size,PAPER,weight)
+    return stamp.getchannel("A").getbbox(), advance, base
+
+
+def stamp_origin(x,y,ink,advance,base,align):
+    if align=="center":
+        return round(x*SCALE-(ink[0]+ink[2])/2), round(y*SCALE-base)
+    return round(x*SCALE-4*SCALE-(advance if align=="right" else 0)), round(y*SCALE-base)
+
+
 def label(im,x,y,text,size=22,color=PAPER,weight=400,align="left"):
     if not text:
         return
     stamp,width,baseline=glyph(str(text),size,color,weight)
-    offset={"left":0,"right":width,"center":width/2}[align]
-    im.alpha_composite(stamp,(round(x-offset-4),round(y-baseline)))
+    bounds = glyph_metrics(str(text),size,weight)[0]
+    if bounds:
+        im.alpha_composite(stamp, stamp_origin(x,y,bounds,width,baseline,align))
 
 
 @lru_cache(maxsize=3500)
 def measure(text, size, weight=400):
-    return sum(f.getlength(s) for s, f, _ in runs(text, size, weight))
+    return sum(f.getlength(s) for s, f, _ in runs(text, size, weight))/SCALE
+
+
+def pixels(coords):
+    return tuple(round(v*SCALE) for v in coords)
+
+
+def rule(im, coords, color, weight=1):
+    ImageDraw.Draw(im).line(pixels(coords), fill=color, width=max(1,round(weight*SCALE)))
 
 
 @lru_cache(maxsize=1024)
@@ -108,8 +131,8 @@ def badge(im, box, text, color, *, size=17, minimum=15):
     w, h = right-left, bottom-top
     rgb = ImageColor.getrgb(color)
     draw = ImageDraw.Draw(im)
-    draw.rounded_rectangle((left,top,right,bottom), radius=min(14,h//2),
-                           fill=(*rgb,28), outline=(*rgb,115), width=1)
+    draw.rounded_rectangle(pixels((left,top,right,bottom)), radius=round(h/2*SCALE),
+                           fill=(*rgb,23), outline=(*rgb,85), width=1)
     lines, size, step = fit_block(text, w-20, h-2, size, minimum, 550)
     middle = (top+bottom)/2
     first = middle + size*.35 - (len(lines)-1)*step/2
@@ -153,6 +176,15 @@ class Movie:
         self.cues=self.film["cues"]
         self.starts=[c["start"] for c in self.cues]
         self.byid={c["id"]:c for c in self.cues}
+        self.progress_accents = sorted(set(self.film["chapter_starts"][:-1] +
+                                      [c["end"] for c in self.cues if c["layout"]=="card"]))
+
+    def visual_identity(self, cue):
+        keys = cue["segments"][0]["keys"]
+        cases = tuple(scenario_for(k) for k in keys)
+        first = self.data["scenarios"].get(cases[0]) if cases else None
+        header = (cue["layout"],cue["chapter"],cue["heading"],first and first["annual_pct"])
+        return header, (cue["layout"],cases)
 
     def state(self,frame):
         index=bisect.bisect_right(self.starts,frame)-1
@@ -186,11 +218,15 @@ class Movie:
         return dict(shot=cue["id"],cue=cue,panels=panels)
 
     def audit_content(self,c):
+        if c["layout"]=="card":
+            return [(role, text) for role,text in [("眉题", c["eyebrow"]),
+                    ("标题", c["heading"]), *(("副标题", line) for line in c["lines"])] if text]
         items = [("正文", text) for text in c["lines"]]
         if c["formula"]:
             items.append(("公式", c["formula"]))
         if c.get("note"):
             items.append(("注释", c["note"]))
+        items.extend(("分屏条件", text) for text in c.get("panel_conditions", []))
         items.extend(("分屏判定", text) for text in c.get("panel_status", []))
         if not c["retained_verdicts"]:
             items.extend(("判断", verdict_text(v)) for v in c["verdicts"])
@@ -202,10 +238,10 @@ class Movie:
     @lru_cache(maxsize=64)
     def caption_plan(self, key):
         c = self.byid[key]
+        if c["layout"]=="card":
+            return []
         split = c["layout"] == "split"
         top = 704 if split else 613
-        if c["layout"] == "full":
-            top = 658
         # Baselines are shared by the body and delayed layers. Wrapping the
         # body therefore also moves every subsequent formula and note.
         roles = [("body", line, 22, PAPER, 450) for line in c["lines"]]
@@ -226,62 +262,92 @@ class Movie:
                 return plan
         raise ValueError(f"Caption crosses the time ruler: {key} {roles}")
 
-    @lru_cache(maxsize=64)
+    def card_layer(self, cue, im):
+        """Center each line by its visible ink; center the entire lockup optically."""
+        title_size = 47 if cue["id"]=="opening_title" else 42
+        titles, size, step = fit_block(cue["heading"], 476, 132, title_size, 32, 660)
+        rows = []
+        if cue["eyebrow"]:
+            rows.append((cue["eyebrow"], 18, "#B7CBC5", 520, 0))
+        for i, title in enumerate(titles):
+            gap = 24 if i==0 and rows else 9 if i else 0
+            rows.append((title, size, "#F6F7F8", 660, gap))
+        for line in cue["lines"]:
+            body, size, _ = fit_block(line, 454, 91, 22, 18, 420)
+            for i,s in enumerate(body):
+                rows.append((s, size, "#B7BDC5", 420, 24 if i==0 else 8))
+        baselines, bottom = [], 0
+        for text, size, color, weight, gap in rows:
+            bounds, _, base = glyph_metrics(text, size, weight)
+            top = bottom + gap
+            baselines.append(top+(base-bounds[1])/SCALE)
+            bottom = top+(bounds[3]-bounds[1])/SCALE
+        for row, baseline in zip(rows, baselines):
+            text,size,color,weight,_ = row
+            label(im,270,458-bottom/2+baseline,text,size,color,weight,"center")
+        return im
+
+    @lru_cache(maxsize=4)
+    def header_layer(self,key):
+        c = self.byid[key]
+        layout = c["layout"]
+        if layout=="card":
+            return None
+        im = Image.new("RGBA",SIZE)
+        chapter = c["chapter"]
+        kicker = ("资产与规则" if chapter==1 else "四种策略对照" if chapter==6
+                  else f"方法 {chapter-1} / 4")
+        label(im,LEFT,88 if layout=="grid" else 101,kicker,16,MUTED,500)
+        p = self.data["scenarios"].get(scenario_for(c["segments"][0]["keys"][0]))
+        if p:
+            pct = p["annual_pct"]
+            text = f"{'上涨年' if pct>0 else '下跌年'} · QQQ {'+' if pct>0 else '−'}{NUM(abs(pct))}%"
+            bw = math.ceil(measure(text,17,550))+24
+            badge(im,(RIGHT-bw,75,RIGHT,109),text,UP if pct>0 else DOWN)
+        title_top, title_height, preferred = (101 if layout=="grid" else 119), 72, 32
+        lines, size, step = fit_block(c["heading"], RIGHT-LEFT, title_height, preferred, 26, 550)
+        for i, line in enumerate(lines):
+            label(im,LEFT,title_top+size+i*step,line,size,PAPER,550)
+        return im
+
+    @lru_cache(maxsize=6)
     def body_layer(self,key):
         c = self.byid[key]
         im = Image.new("RGBA",SIZE)
         if key=="drop":
             return im
-        draw = ImageDraw.Draw(im)
         layout = c["layout"]
-        if layout == "full":
-            # The macro dolly passes over a bright liquid surface. Feather the
-            # caption backing so the title stays readable at every camera angle.
-            for y in range(515, SIZE[1]):
-                opacity = round(190 * min(1., (y-515)/92))
-                draw.line((0,y,SIZE[0],y),fill=(6,9,14,opacity))
-            title_top, title_height, preferred = 549, 104, 36
-        else:
-            chapter = c["chapter"]
-            kicker = ("资产与规则" if chapter==1 else "四种方法对照" if chapter==6
-                      else f"方法 {chapter-1} / 4")
-            label(im,LEFT,101,kicker,17,MUTED,500)
-            p = self.data["scenarios"].get(scenario_for(c["segments"][0]["keys"][0]))
-            if p:
-                pct = p["annual_pct"]
-                text = f"{'上涨年' if pct>0 else '下跌年'} · QQQ {'+' if pct>0 else '−'}{NUM(abs(pct))}%"
-                bw = math.ceil(measure(text,17,550))+24
-                badge(im,(RIGHT-bw,75,RIGHT,109),text,UP if pct>0 else DOWN)
-            title_top, title_height, preferred = 119, 72, 32
-        lines, size, step = fit_block(c["heading"], RIGHT-LEFT, title_height, preferred, 26, 550)
-        for i, line in enumerate(lines):
-            label(im,LEFT,title_top+size+i*step,line,size,PAPER,550)
+        if layout=="card":
+            return self.card_layer(c, im)
         if layout=="grid":
             for i,(x,y,w,h) in enumerate(self.film["rects"]["grid"]):
-                draw.line((x+7,y-50,x+w-8,y-50),fill=(138,147,163,100))
-                label(im,x+7,y-24,f"方法 {i+1}",17,MUTED,500)
-                lines, size, step = fit_block(c["summary_cards"][i], w-11, 69, 20, 17, 500)
+                rule(im,(x+5,y-67,x+w-6,y-67),(138,147,163,83),.5)
+                label(im,x+5,y-35,f"方法 {i+1}",17,MUTED,500)
+                lines, size, step = fit_block(c["summary_cards"][i], w-10, 66, 20, 17, 500)
                 for j, line in enumerate(lines):
-                    label(im,x+7,y+h+25+j*step,line,size,PAPER if j==0 else MINT,500)
+                    label(im,x+5,y+h+16+j*step,line,size,PAPER if j==0 else MINT,500)
         elif layout=="split":
             panels = zip(c["segments"][0]["keys"], self.film["rects"]["split"], strict=True)
             for index,(key,r) in enumerate(panels):
                 p = self.data["scenarios"][scenario_for(key)]
-                label(im,LEFT,r[1]-32,"调仓前现金",15,MUTED,450)
-                label(im,LEFT,r[1]-9,f"{NUM(p['before']['cash'])}万",20,PAPER,500)
+                if c.get("panel_conditions"):
+                    label(im,LEFT,r[1]-20,c["panel_conditions"][index],20,PAPER,500)
+                else:
+                    label(im,LEFT,r[1]-32,"调仓前现金",15,MUTED,450)
+                    label(im,LEFT,r[1]-9,f"{NUM(p['before']['cash'])}万",20,PAPER,500)
                 if c.get("panel_status"):
                     cash = p["before"]["cash"]
                     available = cash-p["transfer"]["amount"] if p["method"]==3 else cash
                     color = UP if available>=p["h"] else GOLD
                     badge(im,split_badge_box(r),c["panel_status"][index],color)
         elif layout=="single":
-            draw.line((LEFT,595,RIGHT,595),fill=(138,147,163,85))
+            rule(im,(LEFT,595,RIGHT,595),(138,147,163,56),.5)
         for role,y,line,size,color,weight in self.caption_plan(c["id"]):
             if role=="body":
                 label(im,LEFT,y,line,size,color,weight)
         return im
 
-    @lru_cache(maxsize=64)
+    @lru_cache(maxsize=6)
     def formula_layer(self,key):
         c = self.byid[key]
         if not (c["formula"] or c.get("note")):
@@ -292,7 +358,7 @@ class Movie:
                 label(im,LEFT,y,line,size,color,weight)
         return im
 
-    @lru_cache(maxsize=64)
+    @lru_cache(maxsize=6)
     def verdict_layer(self,key):
         c=self.byid[key]
         if not c["verdicts"]:
@@ -312,51 +378,73 @@ class Movie:
     def copy_layer(self,key):
         """Reference copy at full opacity, used by the decoded movie audit."""
         image=self.body_layer(key).copy()
-        for layer in (self.formula_layer(key),self.verdict_layer(key)):
+        for layer in (self.header_layer(key),self.formula_layer(key),self.verdict_layer(key)):
             if layer is not None:image.alpha_composite(layer)
         return image
 
-    def reveal(self,layer,age):
-        if layer is None or age<0:
-            return None
-        length=self.film["fade_frames"]
-        if age>=length:
-            return layer
-        u=age/length
-        layer=layer.filter(ImageFilter.GaussianBlur(2.5*(1-u)))
-        layer.putalpha(layer.getchannel("A").point(lambda n:round(n*u)))
-        return layer
+    def reveal_offset(self, age):
+        t = min(1., max(0., age/self.film["fade_frames"]))
+        return round(12*SCALE*(1-t)**3)
+
+    def poses(self, frame, cue):
+        """Vertical translation in native pixels and opacity of each compositing layer."""
+        age = frame-cue["start"]
+        remaining = cue["end"]-1-frame
+        exit_length = cue["exit_frames"]
+        exit_t = min(1., remaining/max(1,exit_length-1))
+        exit_alpha = 1-(1-exit_t)**2
+        exit_shift = -round(2*SCALE*(1-exit_t)**2)
+
+        def pose(start_age, retained=False, continues=False):
+            t = 1. if retained else min(1., max(0., start_age/self.film["fade_frames"]))
+            dy = 0 if retained else self.reveal_offset(start_age)
+            return (dy+(0 if continues else exit_shift),
+                    (1-(1-t)**2)*(1 if continues else exit_alpha))
+
+        detail_age = age-cue["reveal_delay_frames"]
+        next_i = bisect.bisect_right(self.starts, frame)
+        continues = next_i<len(self.cues) and self.cues[next_i]["retained_verdicts"]
+        idx = next_i-1
+        previous = self.visual_identity(self.cues[idx-1]) if idx else (None,None)
+        following = self.visual_identity(self.cues[next_i]) if next_i<len(self.cues) else (None,None)
+        header, vessels = self.visual_identity(cue)
+        # Keep a common title and account readouts in place across subtitle cuts.
+        header_pose = pose(age, header==previous[0], header==following[0])
+        anchor_pose = pose(age, vessels==previous[1], vessels==following[1])
+        return {"body": pose(age), "header": header_pose, "formula": pose(detail_age),
+                "verdict": pose(detail_age, cue["retained_verdicts"], continues),
+                "annotation": (0, anchor_pose[1])}
+
+    @staticmethod
+    def composite(target, layer, pose):
+        dy, alpha = pose
+        if layer is None or alpha<=0:
+            return
+        if alpha<1:
+            layer = layer.copy()
+            layer.putalpha(layer.getchannel("A").point(lambda v: round(v*alpha)))
+        target.alpha_composite(layer, (0,dy))
 
     def annotate(self,im,panel,info,c):
         key, case_key = panel["key"],panel["scenario"]
         x,y,w,h = panel["rect"]
         vessels = info.get("vessels",{}) if info else {}
         aw,ah = info.get("size",(w,h)) if info else (w,h)
-        draw = ImageDraw.Draw(im)
-
         def point(fund, mark):
             p = vessels.get(fund,{}).get(mark)
             return (x+w*p[0]/aw,y+h*p[1]/ah) if p is not None else None
 
         def leader(points,color):
-            draw.line(points,fill=color,width=1)
-            sx,sy = points[0]
-            draw.ellipse((sx-1.3,sy-1.3,sx+1.3,sy+1.3),fill=color)
+            rule(im, [v for pt in points for v in pt], color, .75)
 
         if c["layout"]=="grid":
             if key=="summary4" and point("cash","h_front"):
-                # Put both descriptions *above* the glass. A separate leader
-                # on each face identifies two levels only ~14 native pixels apart.
                 actual, floor = c["cash_reference_label"].splitlines()
-                fx,fy = point("cash","level")
-                sx,sy = point("cash","level_right")
-                lx = 2*fx-sx
-                hx,hy = point("cash","h")
-                top = y+7
-                leader([(lx,sy),(lx-9,sy-5),(lx-9,top+6)],MINT)
-                leader([(hx,hy),(hx+11,hy-5),(hx+11,top+6)],MUTED)
-                label(im,lx-9,top,actual,15,MINT,500,"right")
-                label(im,min(RIGHT-measure(floor,15,500)/2,hx+11),top,floor,15,MUTED,500,"center")
+                # Align both readings with their cash vessel. Its two surfaces are
+                # too close to carry independent in-glass labels at phone size.
+                cx,_ = point("cash","rim")
+                label(im,cx,y-15,actual,15,MINT,500,"center")
+                label(im,cx,y+7,floor,15,MUTED,500,"center")
             return
         if c["id"]=="drop":
             return
@@ -414,81 +502,80 @@ class Movie:
                     label(im,xx,delta_y,change,16 if split else 18,
                           UP if delta>0 else GOLD,550,"center")
 
-        # Anchor labels are measured against the walls and the panel border,
-        # independently of the monetary interpolation. Never draw a meaning
-        # label on a fabricated or missing projection.
-        if case_key in ("ratio_up","ratio_down") and point("QQQ","target") and not key.endswith("_market"):
+        # The transfer itself has a single numeric focus: balances and deltas.
+        if c["id"].endswith("_flow") or c["id"].startswith("recall_"):
+            return
+        if case_key in ("ratio_up","ratio_down") and c["id"].endswith("_target") and point("QQQ","target"):
             tx,ty = point("QQQ","target")
             weight = self.data["parameters"]["qqq_target_weight"]*100
             label(im,tx-12,ty-7,NUM(weight)+"%",16,BLUE,550,"right")
             label(im,tx-12,ty+13,"目标线",16,BLUE,500,"right")
-            leader([(tx,ty),(tx-9,ty)],BLUE)
+            leader([(tx-7,ty),(tx-3,ty)],BLUE)
             difference = round(balances["QQQ"]-case["after"]["QQQ"],1)
-            if abs(difference)>=.1:
+            if difference:
                 rx,ry = point("QQQ","level_right")
                 text = ("超出 +" if difference>0 else "缺口 −")+NUM(abs(difference))+"万"
-                leader([(rx,ry),(rx+8,ry-13),(rx+14,ry-13)],BLUE)
-                label(im,rx+17,ry-8,text,17,BLUE,550)
-        if case_key=="smart_up" and point("QLD","level_right"):
-            gain = round(balances["QLD"]-case["opening"]["QLD"],1)
+                label(im,rx+12,ry-8,text,17,BLUE,550)
+        if c["id"]=="smart_profit" and point("QLD","rim"):
+            gain = balances["QLD"]-case["opening"]["QLD"]
             if gain>0:
-                # The corridor between QLD and cash is narrower than the
-                # label. Keep the leader in it; use the clear band above QLD.
-                sx,sy = point("QLD","level_right")
-                _,rim_y = point("QLD","rim")
-                top = rim_y-18
-                text = ("留存利润 +" if is_flow else "本年利润 +")+NUM(gain)+"万"
-                leader([(sx,sy),(sx+13,sy-7),(sx+13,top+1),(sx+7,top+1)],GOLD)
-                label(im,sx+4,top+5,text,17,GOLD,550,"right")
+                cx,rim_y = point("QLD","rim")
+                label(im,cx,rim_y-14,"本年利润 +"+NUM(gain)+"万",17,GOLD,550,"center")
         if point("cash","h"):
             hx,hy = point("cash","h")
             text = NUM(self.data["parameters"]["H"])+"万 底线"
             size = 15 if split else 17
             width = measure(text,size,500)
             if hx+16+width<=RIGHT:
-                leader([(hx,hy),(hx+12,hy)],MINT)
-                label(im,hx+16,hy+size*.34,text,size,MINT,500)
+                # A disconnected horizontal tick here reads as a minus sign.
+                label(im,hx+12,hy+size*.34,text,size,MINT,500)
             else:
-                # A close-up may put the rim against the safe right edge.
-                # Route its marker above the same outside wall.
                 _,rim_y = point("cash","rim")
-                leader([(hx,hy),(hx+7,hy),(hx+7,rim_y-11)],MINT)
-                label(im,hx+7,rim_y-17,text,size,MINT,500,"right")
+                label(im,min(RIGHT,hx+7),rim_y-14,text,size,MINT,500,"right")
+
+    def draw_progress(self, im, frame):
+        fps = self.film["fps"]
+        seconds = frame//fps
+        distance = min(abs(frame-f) for f in self.progress_accents)
+        accent = max(0.,1-distance/fps)**2
+        # Keep the settled ruler at one physical pixel and avoid busy chapter ticks.
+        tail = max(0,self.film["total_frames"]-1-frame)
+        gain = min(1,tail/self.cues[-1]["exit_frames"])
+        if gain<=0:
+            return
+        alpha = round((58+46*accent)*gain)
+        label(im,LEFT,794,f"{seconds//60}:{seconds%60:02d}",13,(180,190,200,alpha),460)
+        start = 88
+        tip = start+(RIGHT-start)*frame/(self.film["total_frames"]-1)
+        rule(im,(start,789,RIGHT,789),(180,190,200,round((29+22*accent)*gain)),.5)
+        rule(im,(start,789,tip,789),(205,223,217,alpha),.5)
 
     def overlay(self,frame,state=None,anchors=None):
-        s = self.state(frame) if state is None else state
-        c = s["cue"]
-        if c["id"]=="drop":
-            return Image.new("RGBA",SIZE)
-        age = frame-c["start"]
-        im = self.body_layer(c["id"]).copy()
-        for index, panel in enumerate(s["panels"]):
-            source = (anchors or {}).get(panel["key"],{}) if isinstance(anchors,dict) else (
-                anchors[index] if anchors and index<len(anchors) else {})
-            self.annotate(im,panel,source.get("anchors",source),c)
-        im = self.reveal(im,age)
-        detail_age = age-c["reveal_delay_frames"]
-        formula = self.reveal(self.formula_layer(c["id"]),detail_age)
-        if formula is not None:
-            im.alpha_composite(formula)
-        verdict = self.verdict_layer(c["id"])
-        if not c["retained_verdicts"]:
-            verdict = self.reveal(verdict,detail_age)
-        if verdict is not None:
-            im.alpha_composite(verdict)
-        seconds = frame//self.film["fps"]
-        total = round(self.film["total_frames"]/self.film["fps"])
-        label(im,LEFT,795,f"{seconds//60}:{seconds%60:02d}   /   {total//60}:{total%60:02d}",16,MUTED)
-        d = ImageDraw.Draw(im)
-        x0 = 177
-        def ruler(f):
-            return x0+round((RIGHT-x0)*f/(self.film["total_frames"]-1))
-        d.line((x0,789,RIGHT,789),fill=(138,147,163,105))
-        d.line((x0,789,ruler(frame),789),fill=MINT)
-        for f in self.film["chapter_starts"][:-1]:
-            pos = ruler(f)
-            d.line((pos,787,pos,791),fill=MUTED)
+        state = self.state(frame) if state is None else state
+        cue = state["cue"]
+        key = cue["id"]
+        poses = self.poses(frame, cue)
+        im = Image.new("RGBA",SIZE)
+        self.composite(im,self.body_layer(key),poses["body"])
+        if cue["layout"]=="card":
+            return im
+        self.composite(im,self.header_layer(key),poses["header"])
+        annotation_alpha = poses["annotation"][1]
+        if annotation_alpha>0:
+            annotations = im if annotation_alpha==1 else Image.new("RGBA",SIZE)
+            for index,panel in enumerate(state["panels"]):
+                if isinstance(anchors,dict):
+                    info = anchors.get(panel["key"],{})
+                else:
+                    info = anchors[index] if anchors and index<len(anchors) else {}
+                self.annotate(annotations,panel,info.get("anchors",info),cue)
+            if annotations is not im:
+                self.composite(im,annotations,poses["annotation"])
+        self.composite(im,self.formula_layer(key),poses["formula"])
+        self.composite(im,self.verdict_layer(key),poses["verdict"])
+        self.draw_progress(im,frame)
         return im
+
 
 def audit(movie,path):
     path.parent.mkdir(exist_ok=True,parents=True)
@@ -512,10 +599,12 @@ def audit(movie,path):
         has_detail = bool(c["formula"] or (c["verdicts"] and not c["retained_verdicts"]))
         required=round(max(3.,count*.30+(1.2 if has_detail else 0.),
                            6. if c["layout"] in ("split","grid") else 0.),2)
+        if c["layout"]=="card":
+            required = round(max(3.,count*.16),2)
         assert count==c["new_characters"] and abs(c["required_seconds"]-required)<1e-8
         formula_entry=c["start"]+c["reveal_delay_frames"]
         last_opaque=formula_entry+fade
-        opaque_end=c["end"]-(30 if c["id"]=="summary" else 0)
+        opaque_end=c["end"]-c["exit_frames"]
         full=(opaque_end-last_opaque)/fps
         rows.append((c["id"],timecode(c["start"]),timecode(c["end"]),content,retained,count,
                      f"{required:.3f}",c["start"],c["start"] if c["lines"] else "",
@@ -536,5 +625,5 @@ def audit(movie,path):
 if __name__=="__main__":
     data=json.loads((ROOT/"timeline.json").read_text(encoding="utf-8"))
     m=Movie(data)
-    rows=audit(m,ROOT/"deliverables"/"readability-v2"/"字幕停留时长自查.csv")
+    rows=audit(m,ROOT/"deliverables"/"apple-polish-v3"/"字幕停留时长自查.csv")
     print("Cues",len(m.cues),"audited text groups",len(rows),"frames",m.film["total_frames"])

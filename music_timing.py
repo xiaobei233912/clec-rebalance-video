@@ -28,15 +28,9 @@ def fit_score(cues, visuals, duration, music, fps):
     assert total > 0 and beats == sorted(set(beats)) and len(beats) >= 2
     assert all(0 <= t < music["duration"] for t in beats)
     beat_frames = {round(t * fps) for t in beats}
-    first = round(beats[0] * fps)
-    assert first < cues[1]["start"], "Opening action would start after the title"
-
-    # Spread any remaining score time over the reading cues. The short cold open
-    # stays at its intended length even if the final music phrase was extended.
-    opening_end = cues[1]["start"]
-    stretch = (total - opening_end) / (duration - opening_end)
-    original = [0] + [round(opening_end + (c["start"] - opening_end) * stretch)
-                      for c in cues[1:]] + [total]
+    # Leave the first frame black. The title's slide/fade becomes visible on frame one.
+    opening_action = 1
+    original = [round(c["start"] * total / duration) for c in cues] + [total]
     targets = []
     # A nearby novelty boundary can move a chapter by at most 1.5 beats.
     # Snap to its neighbouring measured pulse, not to a bare segment time.
@@ -57,7 +51,7 @@ def fit_score(cues, visuals, duration, music, fps):
                 preferred[i] = round(fps * min(beats, key=lambda t: abs(t-boundary)))
         if shot in ("defense_decide", "active_decide", "cash77"):
             targets.append(cue["reveal_delay_frames"] + 1)
-        elif shot == "opening_title" or mode == "recall":
+        elif shot in ("opening_title", "opening_question") or mode == "recall":
             targets.append(1)
         elif chapter_cut or mode == "flow":
             targets.append(0)
@@ -67,7 +61,6 @@ def fit_score(cues, visuals, duration, music, fps):
     # Prefix-min dynamic programming: for each possible cut time, keep the
     # cheapest earlier path that leaves its preceding cue fully readable.
     minimum = [max(1, c["reading_min_frames"] + (2 if c["new_characters"] else 0)) for c in cues]
-    minimum[0] = max(1, first + 15)
     lower = 0
     upper = total - sum(minimum)
     old_costs = {0: 0.}
@@ -109,7 +102,7 @@ def fit_score(cues, visuals, duration, music, fps):
         t = parents[i][t]
         cues[i]["start"] = t
     assert t == 0
-    return total, first, dict(zip((c["id"] for c in cues), original)), structure
+    return total, opening_action, dict(zip((c["id"] for c in cues), original)), structure
 
 
 def attach_measurements(events, original, music, fps):

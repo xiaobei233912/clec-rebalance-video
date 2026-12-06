@@ -17,8 +17,11 @@ def inlet(atlas, key):
     def curve(t):
         return np.stack((np.ones_like(t), t, t*t*(3-2*t)), axis=-1)
     coeff = np.linalg.solve(curve(knots), y)
-    x0, x1 = int(min(x[:2]))-4, int(max(x[:2]))+5
-    y0, y1 = int(min(y[:2]))-12, int(max(y[:2]))+13
+    width, height = dry["anchors"]["size"]
+    is_split = width / height > 2
+    scale = width / (500 if is_split else 540)
+    x0, x1 = max(0, int(min(x[:2])-4*scale)), min(width, int(max(x[:2])+5*scale))
+    y0, y1 = max(0, int(min(y[:2])-12*scale)), min(height, int(max(y[:2])+13*scale))
     xx, yy = np.meshgrid(np.arange(x0,x1), np.arange(y0,y1))
     position = knots[0] + (xx-x[0])*(knots[1]-knots[0])/(x[1]-x[0])
     dist = abs(yy - curve(position)@coeff)
@@ -26,7 +29,7 @@ def inlet(atlas, key):
     bright = atlas.source(key, primed['file'])[y0:y1,x0:x1].astype(float)
     gain = np.maximum(0., bright-empty)
     axial_mask = (position>=.002) & (position<.262)
-    radius = 5 if dry['anchors']['size'][1]<200 else 8
+    radius = (5 if is_split else 8)*scale
     # A weak exposure difference in the Monte Carlo background or glass walls
     # is not part of the transport. Their original samples pass through.
     keep = axial_mask & (dist<radius) & (gain.max(axis=-1)>22)

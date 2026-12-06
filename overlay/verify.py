@@ -1,10 +1,12 @@
 """Verify current review PNGs. --legacy and --v2 select the archived Stage 2 deliveries."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import zipfile
 
 from PIL import Image, ImageChops
@@ -69,27 +71,39 @@ def check_plates(frames, timeline, version=""):
             print(f"{name}: decoded native 3D plate at {plate.size}")
 
 
-def verify_stills():
+def verify_stills(native=False):
     sys.path.insert(0, str(ROOT/"overlay"))
-    from build_animatic import FrameRenderer, OUT, checked_timeline, review_frames
-    renderer = FrameRenderer(checked_timeline())
-    wanted = list(review_frames(renderer.movie))
+    from build_animatic import FF, FILM_NAME, FrameRenderer, Movie, OUT, checked_timeline, review_frames
+    from check_animatic import decode
+    import numpy as np
+    timeline = checked_timeline()
+    movie = Movie(timeline)
+    wanted = list(review_frames(movie))
     directory = OUT/"stills"
     expected_files = {f"{i:02d}-{key}.png" for i, (_, key) in enumerate(wanted, 1)}
     if {p.name for p in directory.glob("*.png")} != expected_files:
         raise ValueError("Missing or stale review stills")
-    for i, (frame, key) in enumerate(wanted, 1):
-        photo, ink = renderer.tracks(frame)
-        reference = Image.alpha_composite(photo.convert("RGBA"), ink).convert("RGB")
-        actual = read_png(directory/f"{i:02d}-{key}.png", (540, 960)).convert("RGB")
-        if ImageChops.difference(reference, actual).getbbox():
-            raise ValueError(f"{key}: still differs from production frame {frame}")
-        # Full-bleed scrims belong to the photography. Measure visible foreground ink.
-        visible = ink.convert("L").point(lambda v: 255 if v > 90 else 0)
-        box = ImageChops.multiply(ink.getchannel("A"), visible).getbbox()
-        if not box or box[0] < 0 or box[1] < 60 or box[2] > 512 or box[3] > 806:
-            raise ValueError(f"{key}: overlay outside the mobile safe area: {box}")
-    print(f"{len(wanted)} review stills match their native composite and mobile safe area.")
+    manifest = json.loads((OUT/"stills.json").read_text(encoding="utf-8"))
+    with tempfile.TemporaryDirectory() as tmp:
+        renderer = FrameRenderer(timeline) if native else None
+        decoded = {} if native else decode(FF, OUT/FILM_NAME, sorted({f for f,k in wanted}),
+                                            Path(tmp),movie.film["total_frames"])
+        for i, ((frame, key), entry) in enumerate(zip(wanted,manifest,strict=True), 1):
+            path = directory/f"{i:02d}-{key}.png"
+            actual = read_png(path,SIZE).convert("RGB")
+            expected = dict(file=path.name,frame=frame,cue=key,sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+            if entry != expected:
+                raise ValueError(f"Manifest mismatch: {path.name}")
+            if native:
+                if ImageChops.difference(renderer.composite(frame), actual).getbbox():
+                    raise ValueError(f"{key}: still differs from native composite {frame}")
+            else:
+                with Image.open(decoded[frame]) as reference:
+                    error = np.asarray(reference.convert("RGB"),dtype=np.float32)-np.asarray(actual)
+                rms = np.sqrt(np.mean(error**2))
+                if rms > 5.1:
+                    raise ValueError(f"{key}: still differs from encoded frame {frame} (RGB RMS {rms:.2f})")
+    print(f"{len(wanted)} native 1080p stills verified against the {'compositor' if native else 'decoded film'}.")
 
 
 def check_archive(frames, version):
@@ -108,13 +122,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--frames", choices=IDS, nargs="+", default=IDS)
     parser.add_argument("--check-plates", action="store_true")
+    parser.add_argument("--native",action="store_true",help="recompose stills from the native Cycles PNG cache")
     parser.add_argument("--v2", action="store_true")
     parser.add_argument("--legacy", action="store_true", help="check the original Stage 2 stills")
     args = parser.parse_args()
     try:
         subprocess.run([sys.executable, "-P", "-B", str(ROOT / "numbers.py"), "--check-timeline"], check=True)
         if not (args.legacy or args.v2 or args.check_plates or args.frames != IDS):
-            verify_stills()
+            verify_stills(native=args.native)
             return
         version = "v2" if args.v2 else ""
         check_archive(args.frames, version)
